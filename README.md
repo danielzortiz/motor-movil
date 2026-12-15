@@ -22,7 +22,7 @@ En vertical:
 | Tus sesiones en vivo: cuál trabaja, cuál **te necesita** (permiso, pregunta, límite) y cuál terminó. Minutos de **caché lista** para responder más barato, lo que llevas **hoy** por modelo, y avisos con vibración. | Guardián Imperial, días seguidos con IA, valor de 7 días, las mejoras del Sueño, tu actividad y tus proyectos. | Cuánto llevas de tus ventanas de Claude, Codex/ChatGPT y Grok, y cuándo se reinician. | CPU, RAM, disco y red de tu computadora, en vivo. | Le hablas o escribes y te responde con tus datos. **Díctale a Claude** y te lo deja listo aquí o en tu PC. |
 
 - **Desliza para cambiar de pantalla**, como en PhoneBox (o toca el menú).
-- **Pensado para horizontal:** gira el celular y las tarjetas se acomodan en 2 o 3 columnas, con el menú a la izquierda. Ideal para dejarlo parado junto al monitor. En vertical también funciona.
+- **Pensado para horizontal:** gira el celular y las tarjetas se acomodan en 2 o 3 columnas; el menú se vuelve una tira de íconos arriba para dejar todo el ancho a tus datos. Ideal para dejarlo parado junto al monitor. En vertical también funciona.
 - **Funciona en celulares viejos:** Android 5 en adelante, con el navegador que traiga (mejor Chrome).
 - **Por cable o por Wi-Fi.** Por cable no necesitas internet ni clave.
 - **Se instala como app:** en Chrome, menú ⋮ → *Agregar a la pantalla principal*.

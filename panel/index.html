@@ -223,14 +223,19 @@
 
   /* Horizontal: riel a la izquierda (como la barra lateral del Motor) y tarjetas en columnas */
   @media (orientation: landscape) and (min-width: 560px) {
-    body { padding: 66px 0 16px 92px; }
-    .nav { top: 66px; bottom: 10px; left: 10px; right: auto; width: 74px; height: auto; padding: 6px;
-      -webkit-flex-direction: column; flex-direction: column; }
-    .tab { -webkit-flex: none; flex: none; height: 56px; margin-bottom: 3px; font-size: 11px; }
-    .tab svg.i { width: 19px; height: 19px; margin-bottom: 2px; }
-    .escribir { left: 102px; bottom: 10px; }
+    /* En horizontal el menú se vuelve una tira de íconos en la barra de arriba: todo el ancho queda para tus datos */
+    body { padding: 66px 4px 16px; }
+    .nav { top: 8px; bottom: auto; left: 50%; right: auto; width: auto; height: 40px; padding: 3px; border-radius: 999px; z-index: 7;
+      -webkit-transform: translateX(-50%); transform: translateX(-50%); background: rgba(17,13,11,.96); box-shadow: inset 0 0 0 1px rgba(255,236,220,.12); }
+    .tab { -webkit-flex: none; flex: none; height: 34px; min-width: 40px; padding: 0 11px; border-radius: 999px; font-size: 0;
+      -webkit-flex-direction: row; flex-direction: row; }
+    .tab svg.i { width: 18px; height: 18px; margin: 0; }
+    .tab.on { font-size: 12.5px; }
+    .tab.on svg.i { margin-right: 6px; }
+    .globo { top: -3px; left: auto; right: -3px; margin-left: 0; }
+    .escribir { left: 10px; bottom: 10px; }
     .conBot { padding-bottom: 66px; }
-    .toast { left: 120px; bottom: 80px; }
+    .toast { left: 16px; bottom: 80px; }
     .vista { -webkit-column-count: 2; -moz-column-count: 2; column-count: 2; -webkit-column-gap: 12px; column-gap: 12px; }
     .vista .tarjeta, .vista > .fila, .vista > .heroe, .vista > .orbeCaja, .vista > .boton, .vista > .fina {
       -webkit-column-break-inside: avoid; page-break-inside: avoid; break-inside: avoid; }
@@ -239,6 +244,7 @@
     .heroe .num { font-size: 120px; }
   }
   @media (max-width: 600px) { .conectar { display: none !important; } }
+  @media (orientation: landscape) and (max-width: 900px) { .marca .chip, .conectar { display: none !important; } }
   @media (orientation: landscape) and (min-width: 1000px) { .vista { -webkit-column-count: 3; column-count: 3; } }
   @media (prefers-reduced-motion: reduce) { * { -webkit-animation: none !important; animation: none !important; -webkit-transition: none !important; transition: none !important; } }
 </style>
@@ -261,11 +267,11 @@
   <button id="enviar" aria-label="Enviar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
 </div>
 <nav class="nav" aria-label="Pantallas">
-  <button class="tab" data-t="ahora"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M6 6a8.5 8.5 0 0 0 0 12M18 6a8.5 8.5 0 0 1 0 12M9 9a4.2 4.2 0 0 0 0 6M15 9a4.2 4.2 0 0 1 0 6"/></svg>Ahora<i id="globo" class="globo oculto"></i></button>
-  <button class="tab" data-t="motor"><svg class="i" viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>Motor</button>
-  <button class="tab" data-t="ia"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Límites</button>
-  <button class="tab" data-t="pc"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Mi PC</button>
-  <button class="tab" data-t="bot"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg>BenjaBot</button>
+  <button class="tab" data-t="ahora" title="Ahora"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M6 6a8.5 8.5 0 0 0 0 12M18 6a8.5 8.5 0 0 1 0 12M9 9a4.2 4.2 0 0 0 0 6M15 9a4.2 4.2 0 0 1 0 6"/></svg>Ahora<i id="globo" class="globo oculto"></i></button>
+  <button class="tab" data-t="motor" title="Motor"><svg class="i" viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>Motor</button>
+  <button class="tab" data-t="ia" title="Límites"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Límites</button>
+  <button class="tab" data-t="pc" title="Mi PC"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Mi PC</button>
+  <button class="tab" data-t="bot" title="BenjaBot"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg>BenjaBot</button>
 </nav>
 <div id="puntos" class="puntos" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status"></div>
@@ -391,7 +397,7 @@
     $("demo").className = "aviso" + (modoDemo ? "" : " oculto");
     var c = datos && datos.conexion;
     $("estado").innerHTML = !datos ? "conectando…" : fallos ? "sin conexión con tu PC" :
-      modoDemo ? "demo" : (c && c.local ? "por cable" : "por Wi-Fi") + (datos.pc && window.innerWidth >= 520 ? " · " + esc(datos.pc.nombre) : "");
+      modoDemo ? "demo" : (c && c.local ? "por cable" : "por Wi-Fi") + (datos.pc && window.innerWidth >= 900 ? " · " + esc(datos.pc.nombre) : "");
   }
 
   // ───────────── vistas ─────────────
