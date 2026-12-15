@@ -2,7 +2,7 @@
 
 **by [Daniel Ortiz](https://www.skool.com/@daniel-ortiz-7398?g=imperio)** · desarrollador IA · México
 
-**Tu Motor Agéntico en tu Android viejo.** Escanea un QR y el celular se vuelve el control remoto del Motor que tienes abierto en la computadora: qué sesiones de IA están trabajando y cuál te necesita (con aviso y vibración), cuánto llevas hoy, tus límites de Claude, Codex y Grok, tu Guardián, tu Sueño, tu PC… y **BenjaBot** para preguntarle con la voz o dictarle algo a Claude. Con el mismo diseño del Motor.
+**Tu Motor Agéntico en tu Android viejo, dentro de [PhoneBox](https://ersinkoc.github.io/phonebox/).** PhoneBox convierte el celular en un panel de escritorio con 163 widgets y páginas que pasas deslizando; Motor Móvil le suma las páginas y los widgets del Motor. También funciona solo, sin PhoneBox: escanea un QR y el celular se vuelve el control remoto del Motor que tienes abierto en la computadora: qué sesiones de IA están trabajando y cuál te necesita (con aviso y vibración), cuánto llevas hoy, tus límites de Claude, Codex y Grok, tu Guardián, tu Sueño, tu PC… y **BenjaBot** para preguntarle con la voz o dictarle algo a Claude. Con el mismo diseño del Motor.
 
 ![Motor Móvil en horizontal](capturas/portada.png)
 
@@ -11,6 +11,26 @@
 > Complemento de la comunidad para el **Motor Agéntico v3** de [Imperio Agéntico](https://www.skool.com/imperio). No es un producto oficial. Hecho en México por [Daniel Ortiz](https://github.com/danielzortiz).
 
 ---
+
+## Motor Móvil sobre PhoneBox (recomendado)
+
+Usas el **PhoneBox oficial** tal cual (sus widgets, su editor de páginas, sus actualizaciones) y le agregas **cinco páginas del Motor**:
+
+| Página | Qué trae |
+|---|---|
+| 🚀 **Motor** | Ahora con IA, Te necesita, Caché lista, el anillo de tu sesión de Claude, Hoy con IA, Días seguidos, Valor 7 días, Guardián y Sueño |
+| 📡 **Motor · Ahora** | La pantalla *Ahora* de Motor Móvil completa: sesiones en vivo con avisos |
+| 🤖 **Motor · IA** | Las sesiones de IA y los límites oficiales de PhoneBox, más lo que llevas hoy por modelo |
+| 🛡️ **Motor · Salud** | Guardián, mejoras del Sueño, memoria por revisar y estado del Motor |
+| 💬 **BenjaBot** | BenjaBot dentro de PhoneBox: pregúntale con la voz o díctale a Claude |
+
+Cómo armarlo:
+
+1. Instala Motor Móvil (abajo) y [PhoneBox](https://ersinkoc.github.io/phonebox/) desde su página oficial. Motor Móvil detecta PhoneBox solo y le manda tus datos.
+2. En el **centro de control** (`http://localhost:8187/conectar`) toca **Descargar páginas** (hay versión para cable USB y para Wi-Fi). También está en este repo: [`phonebox/motor-movil-paginas.json`](phonebox/motor-movil-paginas.json) (cable USB).
+3. En PhoneBox abre **Ajustes › Páginas › Importación** y elige el archivo. Acepta los widgets de HTML (son las pantallas del Motor) y elige **Cancelar** cuando pregunte si reemplazas tus páginas, para sumarlas a las tuyas. Toca **Guardar**.
+
+Después las mueves, cambias de tamaño o mezclas con cualquier widget de PhoneBox en su editor, como cualquier otra página. Funciona por cable USB o por Wi-Fi; desde fuera de casa, con Tailscale (PhoneBox no usa la nube).
 
 ## Qué ves en el celular
 
@@ -21,7 +41,7 @@ En vertical:
 | ![](capturas/ahora.png) | ![](capturas/motor.png) | ![](capturas/ia.png) | ![](capturas/pc.png) | ![](capturas/bot.png) |
 | Tus sesiones en vivo: cuál trabaja, cuál **te necesita** (permiso, pregunta, límite) y cuál terminó. Minutos de **caché lista** para responder más barato, lo que llevas **hoy** por modelo, y avisos con vibración. | Guardián Imperial, días seguidos con IA, valor de 7 días, las mejoras del Sueño, tu actividad y tus proyectos. | Cuánto llevas de tus ventanas de Claude, Codex/ChatGPT y Grok, y cuándo se reinician. | CPU, RAM, disco y red de tu computadora, en vivo. | Le hablas o escribes y te responde con tus datos. **Díctale a Claude** y te lo deja listo aquí o en tu PC. |
 
-- **Desliza para cambiar de pantalla**, como en PhoneBox (o toca el menú).
+- **Desliza para cambiar de pantalla**, como en PhoneBox (o toca el menú). Cada pantalla también se abre sola dentro de un widget de PhoneBox (`?solo&tab=ahora`).
 - **Pensado para horizontal:** gira el celular y las tarjetas se acomodan en 2 o 3 columnas; el menú se vuelve una tira de íconos arriba para dejar todo el ancho a tus datos. Ideal para dejarlo parado junto al monitor. En vertical también funciona.
 - **Funciona en celulares viejos:** Android 5 en adelante, con el navegador que traiga (mejor Chrome).
 - **Por cable o por Wi-Fi.** Por cable no necesitas internet ni clave.
@@ -29,7 +49,7 @@ En vertical:
 - **Privado:** todo queda entre tu PC y tu celular. Solo **lee** los datos de tu Motor; no cambia nada ni lee tus claves.
 - **Avisos:** vibra y suena cuando una sesión termina o te necesita. Puedes dejar la pantalla siempre encendida (ideal en un soporte junto al monitor).
 - **Centro de control en tu PC** (`http://localhost:8187/conectar`): el QR para entrar y los widgets de tu home.
-- **Arma tu home con [PhoneBox](https://github.com/ersinkoc/phonebox) (opcional):** 12 widgets del Motor que prendes o apagas con un clic.
+- **Dentro de [PhoneBox](https://github.com/ersinkoc/phonebox):** 5 páginas listas para importar y 12 widgets del Motor que prendes o apagas con un clic.
 
 ---
 
@@ -115,9 +135,9 @@ Por seguridad, *Abrir en la computadora* solo abre tu Motor (`localhost:8081`), 
 
 ---
 
-## Arma tu home con PhoneBox (opcional)
+## Los widgets del Motor en PhoneBox
 
-[PhoneBox](https://ersinkoc.github.io/phonebox/) convierte el celular en un tablero con widgets. Si lo tienes abierto en el PC, Motor Móvil le manda tus datos del Motor. En el **centro de control** (`http://localhost:8187/conectar`) ves cada widget con su valor real y lo **prendes o apagas** con un clic; en PhoneBox agregas un widget **Pushed value** con su clave.
+Las páginas importadas ya los traen. Si prefieres armar tu página a mano, en PhoneBox agrega un widget **Pushed value** y escribe su clave. En el **centro de control** (`http://localhost:8187/conectar`) ves cada widget con su valor real y lo **prendes o apagas** con un clic.
 
 | Widget | Clave | Qué muestra |
 |---|---|---|
@@ -159,10 +179,12 @@ Un solo archivo, sin dependencias: [`motor-movil.ts`](motor-movil.ts) (Bun) sirv
 | `GET /api/vivo` | Solo las sesiones en vivo (lee `/__live_sessions` del Motor, sin token, solo lectura) |
 | `GET /conectar` | Centro de control con el QR y los widgets (solo desde el PC) |
 | `GET`/`POST /api/widgets` | Lista y prende/apaga los widgets de PhoneBox (solo desde el PC) |
+| `GET /phonebox-paginas.json` | Las 5 páginas del Motor para importarlas en PhoneBox (`?wifi` para la versión con tu IP y clave; solo desde el PC) |
+| `GET /?solo&tab=<pantalla>` | Una sola pantalla, sin menú, para meterla en un widget *Custom HTML* de PhoneBox |
 | `POST /api/abrir` | Abre en el PC el Motor, la app de Claude, BenjaBot u OS Agéntico (exige la cabecera `X-Motor: 1`) |
 | `POST /api/releer` | Pide al Motor una lectura nueva (`bun run aggregate`) |
 
-Seguridad: escucha solo en `127.0.0.1` salvo con `--wifi`; desde fuera pide la clave (cookie `HttpOnly`, `SameSite=Strict`); rechaza un `Host` ajeno (anti DNS-rebinding); las acciones exigen una cabecera propia y una lista fija de destinos.
+Seguridad: escucha solo en `127.0.0.1` salvo con `--wifi`; desde fuera pide la clave (cookie `HttpOnly`, `SameSite=Strict`, o la cabecera `X-Clave` dentro de un widget de PhoneBox); rechaza un `Host` ajeno (anti DNS-rebinding); las acciones exigen una cabecera propia y una lista fija de destinos.
 
 Opciones: `--wifi`, `--puerto 8187`, `--motor "<carpeta>"`, `--sin-phonebox`, `--leer-cada 10`, `--probar`, `--clave`, `--nueva-clave`, `--limpiar`.
 

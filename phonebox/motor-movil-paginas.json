@@ -1,0 +1,319 @@
+{
+  "phonebox": "pages",
+  "version": 1,
+  "exported": "2026-12-15T05:51:35.128Z",
+  "pages": [
+    {
+      "id": "",
+      "title": "Motor",
+      "icon": "🚀",
+      "enabled": true,
+      "widgets": [
+        {
+          "type": "push",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 4,
+          "options": {
+            "key": "motor-ahora",
+            "title": "Ahora con IA",
+            "initialValue": "—",
+            "style": "list",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "push",
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "key": "motor-te-necesita",
+            "title": "Te necesita",
+            "initialValue": "—",
+            "style": "auto",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "push",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "key": "motor-cache",
+            "title": "Caché lista",
+            "initialValue": "—",
+            "style": "auto",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "quotaring",
+          "x": 6,
+          "y": 2,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "provider": "claude",
+            "limit": "0"
+          }
+        },
+        {
+          "type": "push",
+          "x": 9,
+          "y": 2,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "key": "motor-hoy",
+            "title": "Hoy con IA",
+            "initialValue": "—",
+            "style": "big",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "push",
+          "x": 0,
+          "y": 4,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "key": "motor-racha",
+            "title": "Días seguidos",
+            "initialValue": "—",
+            "style": "auto",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "push",
+          "x": 3,
+          "y": 4,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "key": "motor-valor",
+            "title": "Valor 7 días",
+            "initialValue": "—",
+            "style": "auto",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "push",
+          "x": 6,
+          "y": 4,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "key": "motor-guardian",
+            "title": "Guardián",
+            "initialValue": "—",
+            "style": "gauge",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "push",
+          "x": 9,
+          "y": 4,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "key": "motor-sueno",
+            "title": "Sueño",
+            "initialValue": "—",
+            "style": "big",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "",
+      "title": "Motor · Ahora",
+      "icon": "📡",
+      "enabled": true,
+      "widgets": [
+        {
+          "type": "html",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6,
+          "options": {
+            "html": "",
+            "url": "http://localhost:8187/?solo&tab=ahora",
+            "transparent": true,
+            "swipe": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "",
+      "title": "Motor · IA",
+      "icon": "🤖",
+      "enabled": true,
+      "widgets": [
+        {
+          "type": "sessions",
+          "x": 0,
+          "y": 0,
+          "w": 7,
+          "h": 6,
+          "options": {
+            "layout": "list"
+          }
+        },
+        {
+          "type": "quotas",
+          "x": 7,
+          "y": 0,
+          "w": 5,
+          "h": 3,
+          "options": {
+            "providers": [
+              "claude",
+              "codex"
+            ],
+            "rotate": true,
+            "pageSize": 1,
+            "rotateInterval": 8,
+            "sessionDetails": false
+          }
+        },
+        {
+          "type": "push",
+          "x": 7,
+          "y": 3,
+          "w": 5,
+          "h": 3,
+          "options": {
+            "key": "motor-hoy",
+            "title": "Hoy con IA",
+            "initialValue": "—",
+            "style": "list",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "",
+      "title": "Motor · Salud",
+      "icon": "🛡️",
+      "enabled": true,
+      "widgets": [
+        {
+          "type": "push",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 6,
+          "options": {
+            "key": "motor-guardian",
+            "title": "Guardián",
+            "initialValue": "—",
+            "style": "list",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "push",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "key": "motor-sueno",
+            "title": "Sueño",
+            "initialValue": "—",
+            "style": "list",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "push",
+          "x": 6,
+          "y": 3,
+          "w": 3,
+          "h": 3,
+          "options": {
+            "key": "motor-memoria",
+            "title": "Memoria",
+            "initialValue": "—",
+            "style": "auto",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "type": "push",
+          "x": 9,
+          "y": 3,
+          "w": 3,
+          "h": 3,
+          "options": {
+            "key": "motor-estado",
+            "title": "Estado del Motor",
+            "initialValue": "—",
+            "style": "auto",
+            "unit": "",
+            "min": 0,
+            "max": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "",
+      "title": "BenjaBot",
+      "icon": "💬",
+      "enabled": true,
+      "widgets": [
+        {
+          "type": "html",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6,
+          "options": {
+            "html": "",
+            "url": "http://localhost:8187/?solo&tab=bot",
+            "transparent": true,
+            "swipe": false
+          }
+        }
+      ]
+    }
+  ]
+}

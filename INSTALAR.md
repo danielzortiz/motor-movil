@@ -53,5 +53,9 @@ Sugiere: en Chrome, menú ⋮ → *Agregar a la pantalla principal* para tenerlo
 ### Paso 6 · Cierra
 Resume en 3 líneas: dirección para el celular, que arranca solo al prender el PC, y que BenjaBot responde con voz por cable. Para quitarlo: `quitar.ps1`.
 
-### Opcional · PhoneBox
-Solo si el usuario lo pide: que instale PhoneBox desde https://ersinkoc.github.io/phonebox/ (comando de su página, lo corre el usuario). Motor Móvil lo detecta solo y le publica 7 valores `motor-*` para el widget *Pushed value*.
+### Paso 7 · PhoneBox (recomendado)
+Motor Móvil se ve mejor dentro de PhoneBox. Pregunta si lo quiere; si dice que sí:
+1. Que instale PhoneBox desde https://ersinkoc.github.io/phonebox/ (el comando de su página lo corre el usuario, no tú). Motor Móvil lo detecta solo y le publica los valores `motor-*`.
+2. Que abra `http://localhost:8187/conectar` y toque **Descargar páginas** (cable USB o Wi-Fi, según cómo conecta el celular).
+3. En PhoneBox: **Ajustes › Páginas › Importación**, elegir el archivo, aceptar los widgets de HTML, **Cancelar** en la pregunta de reemplazar (así suma las páginas) y **Guardar**.
+Son 5 páginas: Motor, Motor · Ahora, Motor · IA, Motor · Salud y BenjaBot. El archivo de Wi-Fi trae la clave: que no lo comparta.

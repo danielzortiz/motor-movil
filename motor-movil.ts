@@ -371,6 +371,42 @@ async function pb(ruta: string, init?: RequestInit) {
   return fetch(BASE_PB + ruta, { ...init, signal: AbortSignal.timeout(4000) });
 }
 
+// ── Páginas del Motor para PhoneBox: Ajustes › Páginas › Importación. Usan widgets oficiales de PhoneBox
+// (Pushed value, AI sessions, AI quotas) y el panel del Motor dentro de un Custom HTML por su dirección.
+function paginasPhoneBox(wifi: boolean) {
+  const ip = wifi && WIFI ? ipsLan()[0] : null;
+  const base = ip ? `http://${ip}:${PUERTO}/` : `http://localhost:${PUERTO}/`;
+  const panel = (t: string) => `${base}?solo&tab=${t}${ip ? `&clave=${CLAVE}` : ""}`;
+  const push = (clave: string, x: number, y: number, w: number, h: number, extra: Record<string, any> = {}) =>
+    ({ type: "push", x, y, w, h, options: { key: `motor-${clave}`, title: CATALOGO_WIDGETS.find((c) => c.clave === clave)?.nombre ?? "", initialValue: "—", style: "auto", unit: "", min: 0, max: 100, ...extra } });
+  const web = (t: string) => ({ type: "html", x: 0, y: 0, w: 12, h: 6, options: { html: "", url: panel(t), transparent: true, swipe: false } });
+  const pagina = (title: string, icon: string, widgets: any[]) => ({ id: "", title, icon, enabled: true, widgets });
+  return {
+    phonebox: "pages", version: 1, exported: new Date().toISOString(),
+    pages: [
+      pagina("Motor", "🚀", [
+        push("ahora", 0, 0, 6, 4, { style: "list" }),
+        push("te-necesita", 6, 0, 3, 2), push("cache", 9, 0, 3, 2),
+        { type: "quotaring", x: 6, y: 2, w: 3, h: 2, options: { provider: "claude", limit: "0" } },
+        push("hoy", 9, 2, 3, 2, { style: "big" }),
+        push("racha", 0, 4, 3, 2), push("valor", 3, 4, 3, 2), push("guardian", 6, 4, 3, 2, { style: "gauge" }), push("sueno", 9, 4, 3, 2, { style: "big" }),
+      ]),
+      pagina("Motor · Ahora", "📡", [web("ahora")]),
+      pagina("Motor · IA", "🤖", [
+        { type: "sessions", x: 0, y: 0, w: 7, h: 6, options: { layout: "list" } },
+        { type: "quotas", x: 7, y: 0, w: 5, h: 3, options: { providers: ["claude", "codex"], rotate: true, pageSize: 1, rotateInterval: 8, sessionDetails: false } },
+        push("hoy", 7, 3, 5, 3, { style: "list" }),
+      ]),
+      pagina("Motor · Salud", "🛡️", [
+        push("guardian", 0, 0, 6, 6, { style: "list" }),
+        push("sueno", 6, 0, 6, 3, { style: "list" }),
+        push("memoria", 6, 3, 3, 3), push("estado", 9, 3, 3, 3),
+      ]),
+      pagina("BenjaBot", "💬", [web("bot")]),
+    ],
+  };
+}
+
 // ── Catálogo de widgets para el home (PhoneBox). Cada quien prende o apaga los suyos en /conectar.
 const CATALOGO_WIDGETS = [
   { clave: "ahora", nombre: "Ahora con IA", que: "Cuántas sesiones trabajan y cuáles te esperan.", vivo: true },
@@ -844,7 +880,7 @@ pre{background:rgba(255,240,228,.06);padding:12px 14px;border-radius:12px;white-
 .sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#f7f2ec;transition:transform .2s}
 .sw.on{background:#f5b301}.sw.on:after{transform:translateX(16px);background:#1a1205}
 .combos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
-.combos .tarjeta{padding:18px}.combos b{display:block;font-size:15px;margin-bottom:6px}.combos p{margin:0;font-size:13.5px;line-height:1.5}
+.paquete{margin:0 0 16px;text-align:left}.paquete>b{font-size:17px}.paquete .acciones{display:flex;gap:10px;flex-wrap:wrap}.paquete .boton{padding:11px 20px;font-size:14.5px}.combos .tarjeta{padding:18px}.combos b{display:block;font-size:15px;margin-bottom:6px}.combos p{margin:0;font-size:13.5px;line-height:1.5}
 .pie{margin-top:34px;font-size:13px}button:focus-visible,a:focus-visible{outline:2px solid rgba(245,179,1,.7);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}</style></head>
 <body><div class="envoltura">
@@ -854,8 +890,13 @@ pre{background:rgba(255,240,228,.06);padding:12px 14px;border-radius:12px;white-
 <section id="conectar"><div class="cuerpo">${conectar}</div></section>
 
 <section id="home"><div class="cabeza"><div><h2>Arma tu home</h2>
-<p class="t2">Con <a href="https://ersinkoc.github.io/phonebox/" target="_blank" rel="noopener">PhoneBox</a> pones widgets en la pantalla del celular. Prende los del Motor que quieras: los apagados dejan de enviarse. En PhoneBox agrega un widget <b>Pushed value</b> y escribe su clave (toca la clave para copiarla).</p></div>
+<p class="t2">Con <a href="https://ersinkoc.github.io/phonebox/" target="_blank" rel="noopener">PhoneBox</a> pones widgets en la pantalla del celular. Prende los del Motor que quieras: los apagados dejan de enviarse. Lo más rápido es importar las páginas del Motor (abajo); si prefieres armarlo a mano, agrega un widget <b>Pushed value</b> y escribe su clave (toca la clave para copiarla).</p></div>
 <div class="acciones"><span id="pb" class="pill"><i></i>buscando PhoneBox…</span><button data-todos="1">Prender todos</button><button data-todos="0">Apagar todos</button></div></div>
+<div class="tarjeta paquete"><b>Las páginas del Motor, listas para PhoneBox</b>
+<p class="t2">Cinco páginas: <b>Motor</b> (tus widgets del Motor junto al anillo de Claude), <b>Motor · Ahora</b>, <b>Motor · IA</b> (sesiones y límites de PhoneBox), <b>Motor · Salud</b> y <b>BenjaBot</b>.</p>
+<ol class="pasos"><li>Descarga el archivo.</li><li>En PhoneBox abre <b>Ajustes › Páginas › Importación</b> y elígelo. Te pregunta por los widgets de HTML: son las pantallas del Motor, acéptalos. Luego elige <b>Cancelar</b> para sumarlas a tus páginas sin borrar las tuyas.</li><li>Toca <b>Guardar</b>.</li></ol>
+<div class="acciones"><a class="boton" href="/phonebox-paginas.json" download>Descargar páginas (cable USB)</a>${WIFI ? '<a class="boton" href="/phonebox-paginas.json?wifi" download>Descargar páginas (Wi-Fi)</a>' : ""}</div>
+<p class="t3">La versión Wi-Fi trae tu clave dentro: no compartas ese archivo.</p></div>
 <div id="rejilla" class="rejilla" aria-live="polite"></div>
 <div class="combos">
 <div class="tarjeta"><b>Escritorio de desarrollo</b><p class="t2">Ahora con IA, Te necesita y Caché lista arriba; Límite de Claude y Hoy con IA abajo. Suma el reproductor de PhoneBox para ver lo que suena en tu PC.</p></div>
@@ -908,7 +949,12 @@ function iniciarServidor() {
       if (!autorizado && !local) {
         const c = cookie(req, "mm");
         const q = (url.searchParams.get("clave") ?? "").toUpperCase().trim();
+        // Dentro de un widget de PhoneBox la cookie no viaja (está en un marco): el panel manda la clave en X-Clave.
+        const hc = (req.headers.get("x-clave") ?? "").toUpperCase().trim();
         if (c && igual(c, CLAVE)) autorizado = true;
+        else if (hc && igual(hc, CLAVE)) autorizado = true;
+        else if (/^\/(?:panel\/)?fuentes\/[a-z0-9-]+\.woff2$/.test(url.pathname)) autorizado = true; // fuentes OFL públicas
+        else if (q && url.searchParams.has("solo") && igual(q, CLAVE)) autorizado = true;
         else if (q) {
           if (igual(q, CLAVE))
             return new Response(null, {
@@ -936,6 +982,15 @@ function iniciarServidor() {
       if (req.method === "GET" && url.pathname === "/conectar") {
         if (!local) return new Response("Sin permiso", { status: 403 });
         return new Response(paginaConectar(), { headers: { "Content-Type": "text/html; charset=utf-8", ...sinCache } });
+      }
+      // Páginas del Motor para importarlas en PhoneBox: solo desde esta computadora (la de Wi-Fi trae la clave).
+      if (req.method === "GET" && url.pathname === "/phonebox-paginas.json") {
+        if (!local) return new Response("Sin permiso", { status: 403 });
+        const wifi = url.searchParams.has("wifi");
+        return new Response(JSON.stringify(paginasPhoneBox(wifi), null, 2), {
+          headers: { "Content-Type": "application/json; charset=utf-8", ...sinCache,
+            "Content-Disposition": `attachment; filename="motor-movil-phonebox${wifi ? "-wifi" : ""}.json"` },
+        });
       }
       // Widgets del home: solo desde esta computadora.
       if (url.pathname === "/api/widgets") {

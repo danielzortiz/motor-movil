@@ -258,6 +258,11 @@
   @media (orientation: landscape) and (max-width: 900px) { .marca .chip, .conectar { display: none !important; } }
   @media (orientation: landscape) and (min-width: 1000px) { .vista { -webkit-column-count: 3; column-count: 3; } }
   @media (prefers-reduced-motion: reduce) { * { -webkit-animation: none !important; animation: none !important; -webkit-transition: none !important; transition: none !important; } }
+  /* Dentro de un widget de PhoneBox (?solo): una sola pantalla, sin menú ni encabezado. */
+  body.solo { padding: 10px 8px 12px; background-image: none; background-color: transparent; }
+  body.solo .arriba, body.solo .nav, body.solo #puntos, body.solo #demo { display: none; }
+  body.solo .escribir { bottom: 10px; }
+  body.solo .conBot { padding-bottom: 66px; }
 </style>
 </head>
 <body>
@@ -340,7 +345,10 @@
   var parametros = location.search || "";
   var modoDemo = location.protocol === "file:" || /[?&]demo/.test(parametros);
   var tabInicial = (parametros.match(/[?&]tab=(\w+)/) || [])[1];
-  var datos = null, tab = tabInicial || leer("tab") || "ahora", fallos = 0;
+  var incrustado = /[?&]solo/.test(parametros);
+  var claveUrl = (parametros.match(/[?&]clave=([A-Za-z0-9]+)/) || [])[1];
+  if (incrustado) document.body.className += " solo";
+  var datos = null, tab = tabInicial || (incrustado ? "ahora" : leer("tab")) || "ahora", fallos = 0;
 
   // ───────────── utilidades ─────────────
   function $(id) { return document.getElementById(id); }
@@ -381,6 +389,7 @@
     var x = new XMLHttpRequest();
     x.open(metodo, url, true);
     x.timeout = 8000;
+    if (claveUrl) x.setRequestHeader("X-Clave", claveUrl);
     if (cuerpo) { x.setRequestHeader("Content-Type", "application/json"); x.setRequestHeader("X-Motor", "1"); }
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
@@ -809,7 +818,7 @@
   var ORDEN = ["ahora", "motor", "ia", "pc", "bot"];
   function irA(t) {
     var antes = ORDEN.indexOf(tab), despues = ORDEN.indexOf(t);
-    tab = t; guardar("tab", t); pintar(); window.scrollTo(0, 0);
+    tab = t; if (!incrustado) guardar("tab", t); pintar(); window.scrollTo(0, 0);
     var v = $("vista");
     if (antes >= 0 && despues >= 0 && antes !== despues) {
       v.className = v.className.replace(/ desde-(der|izq)/g, "");
@@ -825,7 +834,7 @@
     toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
   }, { passive: true });
   document.addEventListener("touchend", function (e) {
-    if (!toque) return;
+    if (!toque || incrustado) return;
     var dx = e.changedTouches[0].clientX - toque.x, dy = e.changedTouches[0].clientY - toque.y, rapido = Date.now() - toque.t < 700;
     toque = null;
     if (!rapido || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
