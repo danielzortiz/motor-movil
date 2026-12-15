@@ -24,6 +24,8 @@ Paso "Copiando Motor Movil"
 New-Item -ItemType Directory -Force (Join-Path $app "panel") | Out-Null
 Copy-Item (Join-Path $aqui "motor-movil.ts") $app -Force
 Copy-Item (Join-Path $aqui "panel\index.html") (Join-Path $app "panel") -Force
+New-Item -ItemType Directory -Force (Join-Path $app "panel\fuentes") | Out-Null
+Copy-Item (Join-Path $aqui "panel\fuentes\*") (Join-Path $app "panel\fuentes") -Force
 
 $extra = @()
 if ($Motor) { $extra += @("--motor", "`"$Motor`"") }
@@ -72,6 +74,6 @@ Write-Host ""
 Write-Host "MOTOR MOVIL INSTALADO Y CORRIENDO" -ForegroundColor Green
 Write-Host "En este PC:   http://localhost:$Puerto"
 Write-Host "Por cable:    conecta el celular (depuracion USB activa) y abre http://localhost:$Puerto en Chrome"
-if ($Wifi) { Write-Host "Por Wi-Fi:    abre en el celular la direccion de arriba y escribe la clave" }
+if ($Wifi) { Write-Host "Por Wi-Fi:    escanea el QR que se abre ahora (http://localhost:$Puerto/conectar)" }
 else { Write-Host "Por Wi-Fi:    vuelve a instalar con  -Wifi  si lo quieres sin cable" }
-Start-Process "http://localhost:$Puerto"
+Start-Process "http://localhost:$Puerto/conectar"

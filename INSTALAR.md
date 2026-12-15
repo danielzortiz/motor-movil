@@ -24,7 +24,7 @@ Si **no** está, para y dile al usuario:
 `%USERPROFILE%\.bun\bin\bun.exe` o `bun` en el PATH (el Motor ya lo instala). Si no está, dile que instale el Motor primero.
 
 ### Paso 3 · Pregunta cómo conectará el celular
-Una sola pregunta: **¿por cable USB, por Wi-Fi o ambos?** (Recomienda cable: no pide clave y funciona la voz de BenjaBot.)
+Una sola pregunta: **¿por Wi-Fi con QR, por cable USB o ambos?** (Recomienda **ambos**: Wi-Fi se conecta escaneando un QR; el cable hace funcionar la voz de BenjaBot.)
 
 ### Paso 4 · Instala
 Desde la carpeta de este archivo:
@@ -46,7 +46,7 @@ Comprueba: `Invoke-RestMethod http://127.0.0.1:8187/api/datos` debe traer `motor
 5. En el celular, Chrome → `http://localhost:8187`.
 Verifica con `adb devices` que aparece como `device`.
 
-**Wi-Fi:** misma red; abrir la dirección y la clave que mostró el instalador (verla otra vez: `bun "%USERPROFILE%\.motor-agentico\movil\app\motor-movil.ts" --clave`). Si Windows pregunta por el Firewall: permitir en redes privadas.
+**Wi-Fi:** misma red; en el PC abre `http://localhost:8187/conectar` (el instalador ya la abrió) y que el usuario **escanee el QR** con la cámara del celular. Esa página es también su centro de control: ahí prende o apaga los widgets de PhoneBox. Si Windows pregunta por el Firewall: permitir en redes privadas.
 
 Sugiere: en Chrome, menú ⋮ → *Agregar a la pantalla principal* para tenerlo como app.
 

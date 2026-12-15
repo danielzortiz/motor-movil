@@ -1,42 +1,54 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>Motor Móvil · capturas</title>
 <style>
-  body { margin: 0; background: radial-gradient(circle at 50% 0%, #123a24 0%, #07130d 60%); color: #e8f3ec;
-    font-family: "Segoe UI", Roboto, Arial, sans-serif; text-align: center; }
-  h1 { margin: 34px 0 4px; font-size: 44px; } h1 b { color: #f2c14e; }
-  p.lema { margin: 0 0 26px; font-size: 20px; color: #9db8a7; }
-  .fila { display: flex; justify-content: center; gap: 34px; }
+  @font-face { font-family: "Mona Sans Variable"; font-weight: 200 900; src: url(../panel/fuentes/mona-sans.woff2) format("woff2"); }
+  body { margin: 0; background: #090706; color: #f7f2ec; text-align: center; -webkit-font-smoothing: antialiased;
+    font-family: "Mona Sans Variable", "Segoe UI", Roboto, Arial, sans-serif;
+    background-image: radial-gradient(ellipse at 50% -5%, rgba(255,122,61,.20), rgba(9,7,6,0) 50%), radial-gradient(rgba(255,236,220,.07) 1px, rgba(9,7,6,0) 1.4px);
+    background-size: 100% 100%, 22px 22px; }
+  .titulo { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 40px 0 6px; }
+  h1 { margin: 0; font-size: 64px; font-weight: 300; letter-spacing: -2.6px; line-height: 1;
+    background: linear-gradient(#fff 8%, #e9e1d9 55%, #bdb2a8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .por { display: inline-block; font-size: 15px; font-weight: 500; color: rgba(247,242,236,.7); border-radius: 999px; padding: 4px 13px;
+    box-shadow: inset 0 0 0 1px rgba(255,236,220,.18); margin-top: 6px; }
+  .por a { color: #f7f2ec; text-decoration: none; }
+  p.lema { margin: 16px 0 34px; font-size: 21px; color: rgba(247,242,236,.7); }
+  .fila { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; padding: 0 30px; }
   .cel { width: 390px; }
-  .marco { width: 390px; height: 844px; border-radius: 46px; border: 12px solid #1c1f1d; box-shadow: 0 0 0 2px #2c332f, 0 30px 60px rgba(0,0,0,.55);
-    overflow: hidden; background: #07130d; position: relative; }
+  .marco { width: 390px; height: 844px; border-radius: 46px; border: 11px solid #17120f; background: #090706; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255,236,220,.16), 0 40px 80px -24px rgba(0,0,0,.8), 0 0 90px -30px rgba(255,122,61,.35); }
   .marco iframe { width: 390px; height: 844px; border: 0; display: block; }
-  .cel span { display: block; margin-top: 16px; font-size: 19px; font-weight: 700; }
-  .pie { margin: 26px 0 30px; font-size: 16px; color: #7f9a8a; }
-  body.solo h1, body.solo p.lema, body.solo .pie { display: none; } body.solo { background: #07130d; padding: 20px 0; }
-  body.solo .cel span { display: none; }
-  body.h .fila { flex-wrap: wrap; gap: 26px 30px; max-width: 1760px; margin: 0 auto; }
+  .cel span { display: block; margin-top: 16px; font-size: 18px; font-weight: 600; }
+  .qrcel { display: flex; align-items: center; justify-content: center; gap: 30px; text-align: left; }
+  .qrcel img { width: 250px; height: 250px; border-radius: 22px; background: #f7f2ec; padding: 12px; box-shadow: 0 30px 70px -20px rgba(255,122,61,.45); }
+  .qrcel b { display: block; font-size: 34px; font-weight: 300; letter-spacing: -1px; line-height: 1.05; margin-bottom: 12px; }
+  .qrcel p { margin: 0; font-size: 16px; line-height: 1.5; color: rgba(247,242,236,.7); }
+  .pie { margin: 34px 0 34px; font-size: 15px; color: rgba(247,242,236,.56); }
+  body.solo .titulo, body.solo .por, body.solo p.lema, body.solo .pie, body.solo .cel span { display: none; } body.solo { padding: 20px 0; }
+  body.h .fila { display: grid; grid-template-columns: repeat(2, 844px); gap: 26px 30px; justify-content: center; }
   body.h .cel, body.h .marco, body.h .marco iframe { width: 844px; } body.h .marco, body.h .marco iframe { height: 390px; }
   body.h .cel span { margin-top: 10px; }
-  .por { font-size: 15px; color: #f2c14e; margin-top: 2px; }
+  body.h .qrcel { height: 412px; }
 </style></head>
 <body>
-<h1>👑 Motor <b>Móvil</b></h1>
-<div class="por">by Daniel Ortiz</div>
-<p class="lema">Tu Motor Agéntico en tu Android viejo · por cable o por Wi-Fi · con BenjaBot</p>
+<div class="titulo"><svg viewBox="0 0 48 38" width="54" height="43" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset=".55" stop-color="#F5B301"/><stop offset="1" stop-color="#C98E00"/></linearGradient></defs><path d="M2 4h8v10h4V8h6v8h4V2h6v14h4V8h6v6h4V4h4v26H2z" fill="url(#g)"/><rect x="2" y="32" width="44" height="5" rx="1" fill="url(#g)"/></svg><h1>Motor Móvil</h1></div>
+<div class="por">by <a href="https://www.skool.com/@daniel-ortiz-7398?g=imperio">Daniel Ortiz</a></div>
+<p class="lema">Tu Motor Agéntico en tu Android viejo: tus sesiones en vivo, tus límites, tu PC y BenjaBot</p>
 <div class="fila" id="fila"></div>
-<div class="pie">Hecho en México para la comunidad Imperio Agéntico · datos de ejemplo</div>
+<div class="pie">Hecho en México para la comunidad Imperio Agéntico · datos de ejemplo · 100 % local</div>
 <script>
-  var vistas = [["motor", "Tu Motor de un vistazo"], ["ia", "Límites de Claude, Codex y Grok"], ["pc", "Tu computadora"],
-    ["bot", "BenjaBot: le hablas y te muestra"]];
+  var vistas = [["ahora", "Tus sesiones en vivo y lo que te espera"], ["motor", "Tu Motor de un vistazo"], ["ia", "Límites de Claude, Codex y Grok"],
+    ["pc", "Tu computadora"], ["bot", "BenjaBot: le hablas y te muestra"]];
   var solo = (location.search.match(/solo=(\w+)/) || [])[1];
   var horiz = /[?&]h\b/.test(location.search);
   document.body.className = (solo ? "solo " : "") + (horiz ? "h" : "");
   var h = "";
   for (var i = 0; i < vistas.length; i++) {
     if (solo && vistas[i][0] !== solo) continue;
-    var extra = vistas[i][0] === "bot" ? "&preguntar=" + encodeURIComponent("¿Cómo va mi Guardián?") : "";
+    var extra = vistas[i][0] === "bot" ? "&preguntar=" + encodeURIComponent("¿Qué sesiones me esperan?") : "";
     h += '<div class="cel"><div class="marco"><iframe src="../panel/index.html?demo&tab=' + vistas[i][0] + extra + '"></iframe></div><span>' + vistas[i][1] + "</span></div>";
   }
+  if (!solo && horiz) h += '<div class="qrcel"><img src="qr-repo.svg" alt="QR al repositorio"><div><b>Escanea<br>y pruébalo</b><p>github.com/danielzortiz/motor-movil<br>Gratis, código abierto (MIT).<br>En tu PC te da un QR para entrar.</p></div></div>';
   document.getElementById("fila").innerHTML = h;
 </script>
 </body></html>
