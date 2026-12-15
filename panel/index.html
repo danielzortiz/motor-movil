@@ -115,6 +115,17 @@
   .valor .unid { font-size: 15px; font-weight: 500; letter-spacing: 0; margin-left: 6px; color: rgba(247,242,236,.7); -webkit-text-fill-color: rgba(247,242,236,.7); }
   .nota { font-size: 13px; color: rgba(247,242,236,.7); margin-top: 6px; line-height: 1.4; }
   .fina { font-size: 12px; color: rgba(247,242,236,.56); margin-top: 6px; line-height: 1.4; }
+  /* Límites, como la página de uso de Claude */
+  .limSeccion { font-size: 13px; font-weight: 600; color: rgba(247,242,236,.62); margin: 18px 0 2px; }
+  .cab + .limSeccion { margin-top: 4px; }
+  .limite { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-align-items: flex-end; align-items: flex-end; margin-top: 16px; }
+  .limite.primera { margin-top: 8px; }
+  .limTxt { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .limTxt b { display: block; font-size: 15px; font-weight: 600; }
+  .limTxt span { display: block; font-size: 12.5px; color: rgba(247,242,236,.56); margin-top: 2px; }
+  .limPct { font-size: 13.5px; color: rgba(247,242,236,.82); white-space: nowrap; margin-left: 12px; }
+  .limPct.apagado { color: rgba(247,242,236,.4); }
+  .barraVacia { height: 6px; border-radius: 3px; margin-top: 8px; background: rgba(255,236,220,.08); }
   .fila { display: -webkit-box; display: -webkit-flex; display: flex; }
   .fila > .tarjeta { -webkit-flex: 1; flex: 1; min-width: 0; }
   .fila > .tarjeta + .tarjeta { margin-left: 12px; }
@@ -303,13 +314,13 @@
       memoria: { archivos: 38, porRevisar: 5 }
     },
     ia: { phonebox: null, cuentas: [
-      { nombre: "Claude", plan: "Max 5x", nota: null, ventanas: [
-        { etiqueta: "Límite de 5 h", pct: 34, usado: 42, unidad: "respuestas", reinicio: "se reinicia en 2 h 10 min" },
-        { etiqueta: "Semanal, todos los modelos", pct: 61, usado: 820, unidad: "respuestas", reinicio: "se reinicia el lunes" }] },
+      { nombre: "Claude", plan: "Max 5x", nota: null, estilo: "claude", oficial: true, ventanas: [
+        { tipo: "sesion", etiqueta: "Sesión actual", pct: 34, usado: 42, reiniciaMs: AHORA + 130 * 60000 },
+        { tipo: "semana", etiqueta: "Todos los modelos", pct: 61, usado: 820, reiniciaMs: proximoDia(1, 9) }] },
       { nombre: "Codex", plan: "ChatGPT Plus", nota: null, ventanas: [
-        { etiqueta: "Límite de 5 h", pct: 12, usado: null, reinicio: "se reinicia en 4 h" },
-        { etiqueta: "Semanal", pct: 47, usado: null, reinicio: "se reinicia el jueves" }] },
-      { nombre: "Grok", plan: "SuperGrok", nota: null, ventanas: [{ etiqueta: "Ventana de 2 h", pct: 8, usado: null, reinicio: "se reinicia en 1 h" }] }
+        { etiqueta: "Límite de 5 h", pct: 12, usado: null, reiniciaMs: AHORA + 4 * 3600000 },
+        { etiqueta: "Semanal", pct: 47, usado: null, reiniciaMs: proximoDia(4, 10) }] },
+      { nombre: "Grok", plan: "SuperGrok", nota: null, ventanas: [{ etiqueta: "Ventana de 2 h", pct: 8, usado: null, reiniciaMs: AHORA + 3600000 }] }
     ] },
     pc: { nombre: "MI-PC", so: "Windows 11", cpu: { pct: 23, nucleos: 8, modelo: "AMD Ryzen 7 4700U" },
       ram: { usadoGB: 9.8, totalGB: 16, pct: 61 }, disco: { usadoGB: 342, totalGB: 476, pct: 72 },
@@ -571,6 +582,24 @@
     return h;
   }
 
+  function proximoDia(dia, hora) { var f = new Date(); f.setHours(hora, 0, 0, 0); var n = (dia - f.getDay() + 7) % 7 || 7; f.setDate(f.getDate() + n); return f.getTime(); }
+  // Como en Claude: «Se restablece en 2 h 10 min» o «Se restablece lun 9:00».
+  function textoReinicio(ms) {
+    if (!ms) return "";
+    var dif = ms - Date.now();
+    if (dif <= 60000) return "Se restablece en un momento";
+    if (dif < 86400000) { var tt = Math.ceil(dif / 60000), hh = Math.floor(tt / 60), mm = tt % 60; return "Se restablece en " + (hh ? hh + " h" : "") + (hh && mm ? " " : "") + (mm || !hh ? mm + " min" : ""); }
+    var f = new Date(ms), m = f.getMinutes();
+    return "Se restablece " + ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][f.getDay()] + " " + f.getHours() + ":" + (m < 10 ? "0" : "") + m;
+  }
+  function filaLimite(v, col, primera) {
+    var reinicio = v.reiniciaMs ? textoReinicio(v.reiniciaMs) : v.reinicio || "";
+    return '<div class="limite' + (primera ? " primera" : "") + '"><div class="limTxt"><b>' + esc(v.etiqueta) + "</b>" +
+      (reinicio ? "<span>" + esc(reinicio) + "</span>" : "") + "</div>" +
+      (v.pct != null ? '<div class="limPct cifra">' + Math.round(v.pct) + " % usado</div>" : '<div class="limPct apagado">sin lectura</div>') + "</div>" +
+      (v.pct != null ? barra(v.pct, col) : '<div class="barraVacia"></div>') +
+      (v.pct == null && v.usado != null ? '<div class="fina">El Motor contó ' + miles(v.usado) + " " + esc(v.unidad || "respuestas") + "</div>" : "");
+  }
   function vIA() {
     var ia = datos.ia || { cuentas: [] }, h = "";
     var cuentas = ia.cuentas.slice(), pbx = cuotasPhoneBox(ia.phonebox);
@@ -582,17 +611,16 @@
       h += '<div class="tarjeta' + (alto ? " teNecesita" : "") + '"><div class="cab"><span class="agente" style="background:' + col + ";box-shadow:0 0 14px -2px " + col + '"></span>' +
         esc(c.nombre) + '<span class="der">' + esc(c.plan || "") + "</span></div>";
       if (!c.ventanas.length) h += '<div class="nota">' + esc(c.nota || "Sin lectura de límites.") + "</div>";
+      if (c.estilo === "claude" && c.ventanas.length) h += '<div class="limSeccion">Límites de uso del plan</div>';
       for (var k = 0; k < c.ventanas.length; k++) {
         var v = c.ventanas[k];
-        h += '<div style="margin-top:' + (k ? 16 : 2) + 'px"><div class="fila" style="-webkit-align-items:baseline;align-items:baseline"><span class="nota" style="margin:0;-webkit-flex:1;flex:1">' +
-          esc(v.etiqueta) + '</span><span class="valor cifra" style="font-size:30px">' +
-          (v.pct != null ? Math.round(v.pct) + '<small style="font-size:16px"> %</small>' : v.usado != null ? miles(v.usado) + '<span class="unid">' + esc(v.unidad || "") + "</span>" : "—") +
-          "</span></div>" + (v.pct != null ? barra(v.pct, col) : "") + (v.reinicio ? '<div class="fina">' + esc(v.reinicio) + "</div>" : "") + "</div>";
+        if (c.estilo === "claude" && v.tipo === "semana") h += '<div class="limSeccion">Límites semanales</div>';
+        h += filaLimite(v, col, k === 0 || (c.estilo === "claude" && v.tipo === "semana"));
       }
       if (c.nota && c.ventanas.length) h += '<div class="fina" style="margin-top:12px">' + esc(c.nota) + "</div>";
       h += "</div>";
     }
-    h += '<div class="fina" style="padding:0 4px">El porcentaje oficial llega desde PhoneBox (widget «AI quotas»). Sin PhoneBox ves el conteo del Motor.</div>';
+    h += '<div class="fina" style="padding:0 4px">El % de Claude es el oficial cuando el Motor tiene activada «Tus límites oficiales de Claude», o con PhoneBox (widget «AI quotas»).</div>';
     return h;
   }
   // PhoneBox no documenta el formato de /api/quotas: lo leo con cuidado y, si no lo entiendo, uso lo del Motor.
@@ -709,7 +737,7 @@
       for (var c = 0; c < cs.length; c++) {
         t += (t ? "\n" : "") + cs[c].nombre + ": ";
         var vs = cs[c].ventanas, partes = [];
-        for (var w = 0; w < vs.length; w++) partes.push(vs[w].etiqueta + ": " + (vs[w].pct != null ? Math.round(vs[w].pct) + " %" : vs[w].usado != null ? miles(vs[w].usado) + " " + (vs[w].unidad || "") : "sin dato"));
+        for (var w = 0; w < vs.length; w++) partes.push(vs[w].etiqueta + ": " + (vs[w].pct != null ? Math.round(vs[w].pct) + " % usado" + (vs[w].reiniciaMs ? " (" + textoReinicio(vs[w].reiniciaMs).toLowerCase() + ")" : "") : "sin lectura oficial"));
         t += partes.length ? partes.join(" · ") : "sin lectura";
       }
       return { t: t || "No veo cuentas de IA todavía.", acciones: [{ t: "Ver aquí", tab: "ia" }] };

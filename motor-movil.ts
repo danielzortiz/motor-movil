@@ -200,20 +200,24 @@ function modeloIA(d: any, quotasPhoneBox: any) {
   const cw = d.usage?.claudeWindow;
   const lc = d.limitesClaude ?? {};
   if (d.subscriptions?.claude || cw) {
-    const pctOficial = typeof lc.ventana?.usedPercent === "number" ? lc.ventana.usedPercent : null;
+    // Igual que la página de uso de Claude: «Sesión actual» (5 h) y «Todos los modelos» (semana).
+    // El % oficial solo existe si el Motor tiene activada su integración «Tus límites oficiales de Claude».
+    const oficial = (id: string) => (d.usageWindows ?? []).find((w: any) => w.account === "anthropic" && w.limitId === id &&
+      w.source === "statusline-claude" && w.vigencia === "vigente" && typeof w.usedPercent?.v === "number");
+    const ses = oficial("five_hour"), sem = oficial("seven_day"), cuenta = cw?.windows ?? [];
+    const conPct = !!(ses || sem);
     cuentas.push({
       nombre: "Claude",
       plan: d.subscriptions?.claude?.plan ?? cw?.plan ?? null,
-      ventanas: (cw?.windows ?? []).map((w: any, i: number) => ({
-        etiqueta: w.label,
-        pct: i === 0 && pctOficial != null ? pctOficial : typeof w.pct === "number" ? w.pct : null,
-        usado: w.used ?? null,
-        unidad: "respuestas",
-      })),
-      nota:
-        pctOficial == null
-          ? "Conteo del Motor. Para el % oficial, activa PhoneBox (AI quotas) o la integración de límites del Motor."
-          : null,
+      estilo: "claude",
+      ventanas: [
+        { tipo: "sesion", etiqueta: "Sesión actual", pct: ses ? ses.usedPercent.v : null, reiniciaMs: ses?.resetsAtMs ?? null, usado: cuenta[0]?.used ?? null, unidad: "respuestas" },
+        { tipo: "semana", etiqueta: "Todos los modelos", pct: sem ? sem.usedPercent.v : null, reiniciaMs: sem?.resetsAtMs ?? null, usado: cuenta[1]?.used ?? null, unidad: "respuestas" },
+      ],
+      oficial: conPct,
+      nota: conPct ? null : lc.capa?.estado === "activa"
+        ? "Esperando la primera lectura: aparece cuando uses Claude Code en la terminal."
+        : "Para ver el % igual que en Claude, activa en el Motor «Tus límites oficiales de Claude».",
     });
   }
   const gpt = d.subscriptions?.chatgpt;
@@ -417,12 +421,22 @@ function widgetsExtra(x: { vivo: any; hoy: any; ia: any }) {
       items: x.hoy.modelos.map((m: any) => ({ label: m.nombre, value: dinero(m.costo) })), ttl };
   const cl = x.ia?.cuentas?.find((k: any) => k.nombre === "Claude"), w0 = cl?.ventanas?.[0];
   if (cl)
-    out.claude = { title: `Claude · ${w0?.etiqueta ?? "límite"}`,
-      value: w0?.pct != null ? String(Math.round(w0.pct)) : w0?.usado != null ? entero(w0.usado) : "—",
-      unit: w0?.pct != null ? "%" : "respuestas", progress: w0?.pct ?? undefined, sub: cl.plan ? `plan ${cl.plan}` : "",
+    out.claude = { title: "Claude · sesión actual",
+      value: w0?.pct != null ? String(Math.round(w0.pct)) : "—",
+      unit: w0?.pct != null ? "% usado" : "", progress: w0?.pct ?? undefined,
+      sub: w0?.pct != null ? textoReinicio(w0.reiniciaMs) : `sin lectura oficial · ${entero(w0?.usado ?? 0)} respuestas contadas`,
       level: (w0?.pct ?? 0) >= 85 ? "warn" : "ok",
-      items: (cl.ventanas ?? []).slice(1).map((v: any) => ({ label: v.etiqueta, value: v.pct != null ? `${Math.round(v.pct)} %` : v.usado != null ? entero(v.usado) : "—" })), ttl };
+      items: (cl.ventanas ?? []).slice(1).map((v: any) => ({ label: v.etiqueta, value: v.pct != null ? `${Math.round(v.pct)} % usado` : "sin lectura" })), ttl };
   return out;
+}
+// «Se restablece en 2 h 10 min» o «Se restablece lun 9:00», como en Claude.
+function textoReinicio(ms: number | null | undefined): string {
+  if (!ms) return "";
+  const dif = ms - Date.now();
+  if (dif <= 60000) return "Se restablece en un momento";
+  if (dif < 86400000) { const t = Math.ceil(dif / 60000), h = Math.floor(t / 60), m = t % 60; return "Se restablece en " + (h ? h + " h" : "") + (h && m ? " " : "") + (m || !h ? m + " min" : ""); }
+  const f = new Date(ms);
+  return "Se restablece " + ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][f.getDay()] + " " + f.getHours() + ":" + String(f.getMinutes()).padStart(2, "0");
 }
 async function widgetsActuales(): Promise<Record<string, any>> {
   const d = leerDatos();
