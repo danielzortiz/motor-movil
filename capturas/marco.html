@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Motor Móvil · capturas</title>
+<style>
+  body { margin: 0; background: radial-gradient(circle at 50% 0%, #123a24 0%, #07130d 60%); color: #e8f3ec;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif; text-align: center; }
+  h1 { margin: 34px 0 4px; font-size: 44px; } h1 b { color: #f2c14e; }
+  p.lema { margin: 0 0 26px; font-size: 20px; color: #9db8a7; }
+  .fila { display: flex; justify-content: center; gap: 34px; }
+  .cel { width: 390px; }
+  .marco { width: 390px; height: 844px; border-radius: 46px; border: 12px solid #1c1f1d; box-shadow: 0 0 0 2px #2c332f, 0 30px 60px rgba(0,0,0,.55);
+    overflow: hidden; background: #07130d; position: relative; }
+  .marco iframe { width: 390px; height: 844px; border: 0; display: block; }
+  .cel span { display: block; margin-top: 16px; font-size: 19px; font-weight: 700; }
+  .pie { margin: 26px 0 30px; font-size: 16px; color: #7f9a8a; }
+  body.solo h1, body.solo p.lema, body.solo .pie { display: none; } body.solo { background: #07130d; padding: 20px 0; }
+  body.solo .cel span { display: none; }
+</style></head>
+<body>
+<h1>👑 Motor <b>Móvil</b></h1>
+<p class="lema">Tu Motor Agéntico en tu Android viejo · por cable o por Wi-Fi · con BenjaBot</p>
+<div class="fila" id="fila"></div>
+<div class="pie">Hecho en México para la comunidad Imperio Agéntico · datos de ejemplo</div>
+<script>
+  var vistas = [["motor", "Tu Motor de un vistazo"], ["ia", "Límites de Claude, Codex y Grok"], ["pc", "Tu computadora"],
+    ["bot", "BenjaBot: le hablas y te muestra"]];
+  var solo = (location.search.match(/solo=(\w+)/) || [])[1];
+  if (solo) document.body.className = "solo";
+  var h = "";
+  for (var i = 0; i < vistas.length; i++) {
+    if (solo && vistas[i][0] !== solo) continue;
+    var extra = vistas[i][0] === "bot" ? "&preguntar=" + encodeURIComponent("¿Cómo va mi Guardián?") : "";
+    h += '<div class="cel"><div class="marco"><iframe src="../panel/index.html?demo&tab=' + vistas[i][0] + extra + '"></iframe></div><span>' + vistas[i][1] + "</span></div>";
+  }
+  document.getElementById("fila").innerHTML = h;
+</script>
+</body></html>

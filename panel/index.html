@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07130d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icono.svg">
+<title>Motor Móvil</title>
+<!--
+  Motor Móvil — panel para tu celular viejo. Licencia MIT.
+  Escrito en JavaScript «antiguo» (ES5, sin módulos ni fetch) a propósito:
+  así funciona en el navegador de Android 5 en adelante.
+-->
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #07130d; color: #e8f3ec;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { padding: 62px 0 74px; min-height: 100vh; }
+  a { color: #7ee2a8; }
+  .arriba { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 5;
+    background: #07130d; border-bottom: 1px solid #14301f;
+    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 0 14px; }
+  .marca { font-weight: 800; font-size: 18px; letter-spacing: .3px; -webkit-flex: 1; flex: 1; }
+  .marca b { color: #f2c14e; }
+  .punto { width: 9px; height: 9px; border-radius: 50%; background: #2fd47a; display: inline-block; margin-right: 6px;
+    box-shadow: 0 0 8px #2fd47a; }
+  .punto.off { background: #6b7d72; box-shadow: none; }
+  .estado { font-size: 12px; color: #9db8a7; }
+  .abajo { position: fixed; bottom: 0; left: 0; right: 0; height: 66px; z-index: 5; background: #0a1a11;
+    border-top: 1px solid #14301f; display: -webkit-box; display: -webkit-flex; display: flex; }
+  .tab { -webkit-flex: 1; flex: 1; border: 0; background: none; color: #8aa695; font-size: 11px; padding: 8px 0 6px;
+    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+    -webkit-align-items: center; align-items: center; font-family: inherit; }
+  .tab i { font-style: normal; font-size: 22px; line-height: 28px; }
+  .tab.on { color: #2fd47a; font-weight: 700; }
+  .tab.on i { -webkit-transform: scale(1.12); transform: scale(1.12); }
+  .vista { padding: 4px 12px 16px; }
+  .aviso { margin: 0 12px 10px; padding: 9px 12px; border-radius: 12px; background: #1b2a14; color: #f2c14e;
+    font-size: 13px; border: 1px solid #3c4a1c; }
+  .tarjeta { background: #0d2117; border: 1px solid #173826; border-radius: 18px; padding: 14px 15px; margin-bottom: 11px; }
+  .tarjeta.dorada { border-color: #6e5a1f; background: #1a1d0e; }
+  .titulo { font-size: 12px; color: #9db8a7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; }
+  .grande { font-size: 34px; font-weight: 800; line-height: 1.05; }
+  .grande small { font-size: 15px; font-weight: 600; color: #9db8a7; margin-left: 4px; }
+  .sub { font-size: 13.5px; color: #b9d3c3; margin-top: 4px; line-height: 1.35; }
+  .fila { display: -webkit-box; display: -webkit-flex; display: flex; }
+  .fila > * { -webkit-flex: 1; flex: 1; }
+  .fila > * + * { margin-left: 11px; }
+  .item { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between;
+    padding: 8px 0; border-top: 1px solid #163222; font-size: 14px; }
+  .item:first-child { border-top: 0; }
+  .item span:last-child { color: #9db8a7; margin-left: 8px; white-space: nowrap; }
+  .warn { color: #f2c14e !important; }
+  .err { color: #ff8a7a !important; }
+  .ok { color: #2fd47a !important; }
+  .barra { height: 10px; background: #173826; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .barra div { height: 100%; background: #2fd47a; border-radius: 6px; -webkit-transition: width .6s; transition: width .6s; }
+  .barra.warn div { background: #f2c14e; }
+  .barra.err div { background: #ff8a7a; }
+  .anillo { position: relative; width: 120px; height: 120px; margin-right: 14px; -webkit-flex: none; flex: none; }
+  .anillo svg { width: 120px; height: 120px; -webkit-transform: rotate(-90deg); transform: rotate(-90deg); }
+  .anillo .n { position: absolute; top: 0; left: 0; right: 0; bottom: 0; text-align: center; padding-top: 34px; }
+  .anillo .n b { font-size: 36px; display: block; line-height: 1; }
+  .anillo .n span { font-size: 12px; color: #9db8a7; }
+  .tira { display: -webkit-box; display: -webkit-flex; display: flex; margin-top: 10px; }
+  .tira i { -webkit-flex: 1; flex: 1; height: 16px; margin-right: 3px; border-radius: 4px; background: #173826; }
+  .tira i.si { background: #2fd47a; }
+  .tira i.hoy { background: #f2c14e; }
+  .mejora { padding: 10px 0; border-top: 1px solid #163222; }
+  .mejora:first-child { border-top: 0; padding-top: 2px; }
+  .mejora b { display: block; font-size: 14.5px; line-height: 1.3; }
+  .mejora span { display: block; font-size: 12.5px; color: #9db8a7; margin-top: 4px; line-height: 1.35; }
+  .boton { display: block; width: 100%; border: 0; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 700;
+    background: #2fd47a; color: #04130b; margin-top: 10px; font-family: inherit; }
+  .boton.sec { background: #173826; color: #d8efe1; }
+  .boton.oro { background: #f2c14e; color: #1b1405; }
+  .chips { margin-top: 8px; }
+  .chip { display: inline-block; border: 1px solid #245238; color: #bfe6cf; background: #0f2a1c; border-radius: 16px;
+    padding: 7px 12px; font-size: 13px; margin: 0 6px 7px 0; }
+  .mini { font-size: 11.5px; color: #7f9a8a; margin-top: 6px; line-height: 1.35; }
+  /* BenjaBot */
+  .chat { min-height: 200px; }
+  .msg { max-width: 88%; padding: 10px 13px; border-radius: 16px; margin: 0 0 9px; font-size: 14.5px; line-height: 1.4; }
+  .msg.yo { background: #1f5a3a; margin-left: auto; border-bottom-right-radius: 4px; }
+  .msg.bot { background: #0d2117; border: 1px solid #173826; border-bottom-left-radius: 4px; }
+  .msg .acciones { margin-top: 8px; }
+  .msg .acciones button { border: 0; border-radius: 12px; padding: 8px 11px; font-size: 13px; font-weight: 700; margin: 4px 6px 0 0;
+    background: #2fd47a; color: #04130b; font-family: inherit; }
+  .msg .acciones button.pc { background: #f2c14e; color: #1b1405; }
+  .escribir { position: fixed; left: 0; right: 0; bottom: 66px; background: #07130d; padding: 8px 10px; border-top: 1px solid #14301f;
+    display: -webkit-box; display: -webkit-flex; display: flex; z-index: 4; }
+  .escribir input { -webkit-flex: 1; flex: 1; border-radius: 22px; border: 1px solid #245238; background: #0d2117; color: #fff;
+    font-size: 16px; padding: 11px 15px; outline: 0; font-family: inherit; min-width: 0; }
+  .escribir button { width: 46px; height: 46px; border-radius: 50%; border: 0; margin-left: 8px; font-size: 20px; background: #2fd47a; color: #04130b; }
+  .escribir button.mic { background: #f2c14e; }
+  .escribir button.mic.oye { background: #ff8a7a; -webkit-animation: pulso 1s infinite; animation: pulso 1s infinite; }
+  @-webkit-keyframes pulso { 50% { -webkit-transform: scale(1.1); } }
+  @keyframes pulso { 50% { transform: scale(1.1); } }
+  .conBot { padding-bottom: 70px; }
+  .cabezaBot { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: #f2c14e; color: #1b1405; font-size: 24px;
+    text-align: center; line-height: 46px; margin-right: 12px; -webkit-flex: none; flex: none; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: 140px; background: #f2c14e; color: #1b1405; padding: 12px 14px;
+    border-radius: 14px; font-weight: 700; font-size: 14px; z-index: 9; display: none; text-align: center; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<div class="arriba">
+  <div class="marca">👑 Motor <b>Móvil</b></div>
+  <div class="estado"><span id="punto" class="punto off"></span><span id="estado">conectando…</span></div>
+</div>
+<div id="demo" class="aviso oculto">Modo demo · datos de ejemplo. Instálalo para ver los tuyos.</div>
+<div id="vista" class="vista"></div>
+<div id="escribir" class="escribir oculto">
+  <input id="pregunta" placeholder="Pregúntale a BenjaBot…" autocomplete="off">
+  <button id="mic" class="mic" title="Hablar">🎙</button>
+  <button id="enviar" title="Enviar">➤</button>
+</div>
+<div class="abajo">
+  <button class="tab" data-t="motor"><i>👑</i>Motor</button>
+  <button class="tab" data-t="ia"><i>⚡</i>Límites IA</button>
+  <button class="tab" data-t="pc"><i>🖥</i>Mi PC</button>
+  <button class="tab" data-t="bot"><i>🤖</i>BenjaBot</button>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ───────────── datos de ejemplo (modo demo y capturas) ─────────────
+  var AHORA = Date.now();
+  var DEMO = {
+    version: "1.0.0", demo: true, ahoraMs: AHORA,
+    motor: {
+      leidoMs: AHORA - 4 * 60000,
+      guardian: { puntaje: 86, nivel: "warn", historia: [78, 80, 80, 82, 84, 84, 86],
+        revisar: [{ titulo: "Datos personales en tus notas", n: 3, nivel: "warn", detalle: "Hay 3 correos escritos en notas de memoria de 2 proyectos." }] },
+      sueno: { fecha: "hoy", hoy: true, programado: true, hora: "07:00", ok: true, mejoras: [
+        { titulo: "Cierra la sesión gigante de «Tienda Online» y abre una nueva", detalle: "Lleva 9 días abierta y 6 compactaciones: cada respuesta recarga todo el historial.", minutos: 20 },
+        { titulo: "Guarda en memoria las decisiones del «Agente WhatsApp»", detalle: "Repetiste las mismas 3 instrucciones en 4 sesiones esta semana.", minutos: 15 },
+        { titulo: "Compacta antes de levantarte en pausas largas", detalle: "5 regresos tras pausas de más de 1 hora recargaron el contexto completo.", minutos: null }
+      ] },
+      racha: { dias: 23, hoyCuenta: true, tira: [true, true, true, true, true, true, true, true, true, true, true, true, true, true] },
+      valor: { v7: 412.8, plan: "Claude Max 5x", precio: 100, veces: 17.75 },
+      actividad: { sesiones7d: 31, turnos7d: 186, respuestas5h: 42,
+        proyectos: [{ nombre: "Tienda Online", haceMs: AHORA - 6 * 60000 }, { nombre: "Agente WhatsApp", haceMs: AHORA - 2 * 3600000 },
+          { nombre: "Landing Clínica", haceMs: AHORA - 26 * 3600000 }, { nombre: "Bot de Reservas", haceMs: AHORA - 3 * 86400000 }],
+        porDia: [{ dia: "L", mensajes: 120 }, { dia: "M", mensajes: 310 }, { dia: "X", mensajes: 205 }, { dia: "J", mensajes: 260 },
+          { dia: "V", mensajes: 90 }, { dia: "S", mensajes: 40 }, { dia: "D", mensajes: 150 }] },
+      memoria: { archivos: 38, porRevisar: 5 }
+    },
+    ia: { phonebox: null, cuentas: [
+      { nombre: "Claude", plan: "Claude Max 5x", nota: null, ventanas: [
+        { etiqueta: "Límite 5 h", pct: 34, usado: 42, unidad: "respuestas", reinicio: "se reinicia en 2 h 10 min" },
+        { etiqueta: "Semanal · todos los modelos", pct: 61, usado: 820, unidad: "respuestas", reinicio: "se reinicia el lunes" }] },
+      { nombre: "Codex / ChatGPT", plan: "ChatGPT Plus", nota: null, ventanas: [
+        { etiqueta: "Límite 5 h", pct: 12, usado: null, reinicio: "se reinicia en 4 h" },
+        { etiqueta: "Semanal", pct: 47, usado: null, reinicio: "se reinicia el jueves" }] },
+      { nombre: "Grok", plan: "SuperGrok", nota: null, ventanas: [{ etiqueta: "Ventana 2 h", pct: 8, usado: null, reinicio: "se reinicia en 1 h" }] }
+    ] },
+    pc: { nombre: "MI-PC", so: "Windows 11", cpu: { pct: 23, nucleos: 8, modelo: "AMD Ryzen 7 4700U" },
+      ram: { usadoGB: 9.8, totalGB: 16, pct: 61 }, disco: { usadoGB: 342, totalGB: 476, pct: 72 },
+      red: { bajadaKBs: 1840, subidaKBs: 220 }, encendidoH: 27 },
+    conexion: { local: true, wifi: false, phonebox: true, cable: 1 },
+    benjabot: { chat: "https://os.imperioagentico.com/chat", os: "https://os.imperioagentico.com/" }
+  };
+
+  var parametros = location.search || "";
+  var modoDemo = location.protocol === "file:" || /[?&]demo/.test(parametros);
+  var tabInicial = (parametros.match(/[?&]tab=(\w+)/) || [])[1];
+  var datos = null, tab = tabInicial || leer("tab") || "motor", fallos = 0;
+
+  // ───────────── utilidades ─────────────
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function leer(k) { try { return localStorage.getItem("mm-" + k); } catch (e) { return null; } }
+  function guardar(k, v) { try { localStorage.setItem("mm-" + k, v); } catch (e) {} }
+  function miles(n) { n = Math.round(n || 0); return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function dinero(n) { return "$" + (n < 100 ? (Math.round(n * 100) / 100).toFixed(2).replace(".", ",") : miles(n)); }
+  function hace(ms) {
+    var min = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (min < 1) return "recién"; if (min < 60) return "hace " + min + " min";
+    var h = Math.round(min / 60); return h < 48 ? "hace " + h + " h" : "hace " + Math.round(h / 24) + " días";
+  }
+  function nivelPct(p) { return p >= 85 ? "err" : p >= 65 ? "warn" : ""; }
+  function barra(p, cls) { p = Math.max(0, Math.min(100, p || 0));
+    return '<div class="barra ' + (cls == null ? nivelPct(p) : cls) + '"><div style="width:' + p + '%"></div></div>'; }
+  function toast(t) { var el = $("toast"); el.innerHTML = esc(t); el.style.display = "block";
+    clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 2600); }
+
+  function pedir(metodo, url, cuerpo, ok, mal) {
+    var x = new XMLHttpRequest();
+    x.open(metodo, url, true);
+    x.timeout = 8000;
+    if (cuerpo) { x.setRequestHeader("Content-Type", "application/json"); x.setRequestHeader("X-Motor", "1"); }
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status >= 200 && x.status < 300) { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} ok && ok(j); }
+      else mal && mal(x.status);
+    };
+    x.ontimeout = function () { mal && mal(0); };
+    x.send(cuerpo ? JSON.stringify(cuerpo) : null);
+  }
+
+  // ───────────── carga de datos ─────────────
+  function cargar() {
+    if (modoDemo) { datos = DEMO; pintarEstado(); pintar(); return; }
+    pedir("GET", "/api/datos", null, function (j) {
+      fallos = 0; datos = j; pintarEstado(); pintar(true);
+    }, function () {
+      fallos++;
+      if (!datos && fallos >= 1 && !/^https?:\/\/(localhost|127\.|192\.168\.|10\.|172\.)/.test(location.href)) { modoDemo = true; datos = DEMO; }
+      pintarEstado(); if (datos) pintar(true);
+    });
+  }
+  function pintarEstado() {
+    var vivo = datos && (modoDemo || fallos === 0);
+    $("punto").className = "punto" + (vivo ? "" : " off");
+    $("demo").className = "aviso" + (modoDemo ? "" : " oculto");
+    var c = datos && datos.conexion;
+    $("estado").innerHTML = !datos ? "conectando…" : fallos ? "sin conexión con el PC" :
+      modoDemo ? "demo" : (c && c.local ? "por cable" : "por Wi-Fi") + " · " + (datos.pc ? esc(datos.pc.nombre) : "");
+  }
+
+  // ───────────── vistas ─────────────
+  function vMotor() {
+    var m = datos.motor;
+    if (!m) return '<div class="tarjeta"><div class="grande">Sin datos</div><div class="sub">No encuentro la lectura de tu Motor. Corre <b>bun run aggregate</b> en su carpeta.</div></div>';
+    var g = m.guardian, p = g.puntaje || 0, color = g.nivel === "error" ? "#ff8a7a" : g.nivel === "warn" ? "#f2c14e" : "#2fd47a";
+    var C = 2 * Math.PI * 50, h = "";
+    h += '<div class="tarjeta' + (g.nivel !== "ok" ? " dorada" : "") + '"><div class="titulo"><span>🛡 Guardián Imperial</span><span>' +
+      (m.leidoMs ? hace(m.leidoMs) : "") + '</span></div><div class="fila" style="-webkit-align-items:center;align-items:center">' +
+      '<div class="anillo"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#173826" stroke-width="12"/>' +
+      '<circle cx="60" cy="60" r="50" fill="none" stroke="' + color + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' +
+      (C * p / 100) + " " + C + '"/></svg><div class="n"><b>' + (g.puntaje == null ? "—" : p) + '</b><span>de 100</span></div></div><div>';
+    if (!g.revisar.length) h += '<div class="sub ok">Todo en orden. Sigue así.</div>';
+    for (var i = 0; i < g.revisar.length; i++)
+      h += '<div class="sub ' + (g.revisar[i].nivel === "error" ? "err" : "warn") + '">● ' + esc(g.revisar[i].titulo) + (g.revisar[i].n ? " (" + g.revisar[i].n + ")" : "") + "</div>";
+    h += "</div></div></div>";
+
+    var r = m.racha, tira = "";
+    for (var k = 0; k < r.tira.length; k++) tira += '<i class="' + (r.tira[k] ? (k === r.tira.length - 1 ? "hoy" : "si") : "") + '"></i>';
+    var v = m.valor;
+    h += '<div class="fila"><div class="tarjeta"><div class="titulo">🔥 Días seguidos</div><div class="grande">' + r.dias +
+      '<small>' + (r.dias === 1 ? "día" : "días") + '</small></div><div class="tira">' + tira + '</div><div class="mini">' +
+      (r.hoyCuenta ? "Hoy ya cuenta." : "Trabaja hoy para no cortarla.") + '</div></div>' +
+      '<div class="tarjeta"><div class="titulo">💰 Valor 7 días</div><div class="grande">' + dinero(v.v7) + '</div><div class="mini">' +
+      (v.veces && v.veces >= 1 ? "≈" + String(Math.round(v.veces * 10) / 10).replace(".", ",") + "× lo que pagas por " + esc(v.plan || "tu plan") : "si pagaras por uso") +
+      "</div></div></div>";
+
+    var s = m.sueno;
+    h += '<div class="tarjeta"><div class="titulo"><span>🌙 Sueño ' + (s.hoy ? "de hoy" : esc(s.fecha || "")) + '</span><span>' +
+      s.mejoras.length + " mejora" + (s.mejoras.length === 1 ? "" : "s") + "</span></div>";
+    if (!s.mejoras.length) h += '<div class="sub">' + (s.programado ? "Sin mejoras nuevas. Corre cada día a las " + esc(s.hora || "07:00") + "." : "El Sueño no está programado.") + "</div>";
+    for (var j = 0; j < Math.min(3, s.mejoras.length); j++)
+      h += '<div class="mejora"><b>' + esc(s.mejoras[j].titulo) + "</b><span>" + esc(s.mejoras[j].detalle) +
+        (s.mejoras[j].minutos ? " · ⏱ " + s.mejoras[j].minutos + " min" : "") + "</span></div>";
+    h += "</div>";
+
+    var a = m.actividad;
+    h += '<div class="tarjeta"><div class="titulo"><span>📈 Actividad 7 días</span><span>' + miles(a.respuestas5h) + ' resp. en 5 h</span></div>' +
+      '<div class="grande">' + miles(a.sesiones7d) + '<small>sesiones · ' + miles(a.turnos7d) + " turnos tuyos</small></div>" + barras(a.porDia);
+    for (var q = 0; q < a.proyectos.length; q++)
+      h += '<div class="item"><span>📁 ' + esc(a.proyectos[q].nombre) + "</span><span>" + hace(a.proyectos[q].haceMs) + "</span></div>";
+    h += "</div>";
+
+    h += '<div class="tarjeta' + (m.memoria.porRevisar ? " dorada" : "") + '"><div class="titulo">🧠 Memoria de tus IAs</div><div class="grande">' +
+      miles(m.memoria.porRevisar) + '<small>por revisar de ' + miles(m.memoria.archivos) + "</small></div></div>";
+    h += '<button class="boton oro" data-abrir="motor">🖥 Abrir el Motor en la computadora</button>';
+    return h;
+  }
+  function barras(dias) {
+    if (!dias || !dias.length) return "";
+    var max = 1, h = '<div class="fila" style="height:54px;-webkit-align-items:flex-end;align-items:flex-end;margin:10px 0 4px">';
+    for (var i = 0; i < dias.length; i++) max = Math.max(max, dias[i].mensajes);
+    for (var j = 0; j < dias.length; j++)
+      h += '<div style="height:' + Math.max(6, Math.round(dias[j].mensajes * 54 / max)) + 'px;background:' + (j === dias.length - 1 ? "#f2c14e" : "#2fd47a") +
+        ';border-radius:5px 5px 2px 2px;margin-left:' + (j ? 5 : 0) + 'px"></div>';
+    return h + "</div>";
+  }
+
+  function vIA() {
+    var ia = datos.ia || { cuentas: [] }, h = "";
+    var cuentas = ia.cuentas.slice();
+    var pbx = cuotasPhoneBox(ia.phonebox);
+    if (pbx.length) cuentas = pbx;
+    if (!cuentas.length) h += '<div class="tarjeta"><div class="sub">No veo cuentas de IA todavía.</div></div>';
+    for (var i = 0; i < cuentas.length; i++) {
+      var c = cuentas[i], alto = false;
+      for (var w = 0; w < c.ventanas.length; w++) if (c.ventanas[w].pct >= 85) alto = true;
+      h += '<div class="tarjeta' + (alto ? " dorada" : "") + '"><div class="titulo"><span>' + icono(c.nombre) + " " + esc(c.nombre) + "</span><span>" + esc(c.plan || "") + "</span></div>";
+      if (!c.ventanas.length) h += '<div class="sub">' + esc(c.nota || "Sin lectura de límites.") + "</div>";
+      for (var k = 0; k < c.ventanas.length; k++) {
+        var v = c.ventanas[k];
+        h += '<div style="margin-top:' + (k ? 12 : 2) + 'px"><div class="fila"><span class="sub" style="margin:0">' + esc(v.etiqueta) + '</span><span class="sub" style="margin:0;text-align:right">' +
+          (v.pct != null ? "<b>" + Math.round(v.pct) + "%</b>" : v.usado != null ? miles(v.usado) + " " + esc(v.unidad || "") : "—") + "</span></div>" +
+          (v.pct != null ? barra(v.pct) : "") + (v.reinicio ? '<div class="mini">' + esc(v.reinicio) + "</div>" : "") + "</div>";
+      }
+      if (c.nota && c.ventanas.length) h += '<div class="mini">' + esc(c.nota) + "</div>";
+      h += "</div>";
+    }
+    h += '<div class="mini" style="padding:0 4px">Los % oficiales llegan desde PhoneBox (widget «AI quotas»). Sin PhoneBox ves el conteo del Motor.</div>';
+    return h;
+  }
+  function icono(n) { n = (n || "").toLowerCase(); return n.indexOf("claude") >= 0 ? "✳️" : n.indexOf("codex") >= 0 || n.indexOf("gpt") >= 0 ? "🌀" : n.indexOf("grok") >= 0 ? "✖️" : "🤖"; }
+  // PhoneBox no documenta el formato de /api/quotas: lo leo con cuidado y, si no lo entiendo, uso lo del Motor.
+  function cuotasPhoneBox(q) {
+    var r = [];
+    if (!q) return r;
+    var lista = q.providers || q.quotas || q.accounts || q.items || (Object.prototype.toString.call(q) === "[object Array]" ? q : null);
+    if (!lista) return r;
+    for (var i = 0; i < lista.length; i++) {
+      var p = lista[i] || {}, vs = p.windows || p.limits || p.quotas || [p], ventanas = [];
+      for (var j = 0; j < vs.length; j++) {
+        var w = vs[j] || {}, pct = w.usedPercent != null ? w.usedPercent : w.percent != null ? w.percent : w.pct != null ? w.pct : w.utilization != null ? w.utilization : w.used_percent;
+        if (pct == null || isNaN(pct)) continue;
+        if (pct <= 1 && pct > 0 && String(pct).indexOf(".") >= 0) pct = pct * 100;
+        ventanas.push({ etiqueta: w.label || w.name || w.window || "Uso", pct: +pct, reinicio: w.resetText || (w.resetsAt ? "se reinicia " + new Date(w.resetsAt).toLocaleString() : null) });
+      }
+      if (ventanas.length) r.push({ nombre: p.name || p.provider || p.label || "IA", plan: p.plan || null, ventanas: ventanas, nota: "vía PhoneBox" });
+    }
+    return r;
+  }
+
+  function vPC() {
+    var p = datos.pc, h = "";
+    if (!p) return '<div class="tarjeta"><div class="sub">Sin datos del PC.</div></div>';
+    h += '<div class="tarjeta"><div class="titulo"><span>🖥 ' + esc(p.nombre) + "</span><span>" + esc(p.so) + '</span></div><div class="sub">Encendido hace ' +
+      (p.encendidoH < 48 ? p.encendidoH + " h" : Math.round(p.encendidoH / 24) + " días") + "</div></div>";
+    h += '<div class="fila"><div class="tarjeta"><div class="titulo">CPU</div><div class="grande">' + p.cpu.pct + '<small>%</small></div>' + barra(p.cpu.pct) +
+      '<div class="mini">' + p.cpu.nucleos + " núcleos</div></div>" +
+      '<div class="tarjeta"><div class="titulo">RAM</div><div class="grande">' + p.ram.pct + '<small>%</small></div>' + barra(p.ram.pct) +
+      '<div class="mini">' + String(p.ram.usadoGB).replace(".", ",") + " de " + p.ram.totalGB + " GB</div></div></div>";
+    if (p.disco) h += '<div class="tarjeta"><div class="titulo"><span>💽 Disco</span><span>' + p.disco.pct + '%</span></div><div class="sub">' +
+      miles(p.disco.usadoGB) + " GB usados de " + miles(p.disco.totalGB) + " GB · quedan " + miles(p.disco.totalGB - p.disco.usadoGB) + " GB</div>" + barra(p.disco.pct) + "</div>";
+    h += '<div class="tarjeta"><div class="titulo">🌐 Red</div><div class="fila"><div><div class="grande" style="font-size:26px">↓ ' + velocidad(p.red.bajadaKBs) +
+      '</div><div class="mini">bajando</div></div><div><div class="grande" style="font-size:26px">↑ ' + velocidad(p.red.subidaKBs) + '</div><div class="mini">subiendo</div></div></div></div>';
+    h += '<div class="mini" style="padding:0 4px">' + esc(p.cpu.modelo) + ". Con PhoneBox también ves GPU, temperatura y procesos.</div>";
+    return h;
+  }
+  function velocidad(kb) { return kb >= 1024 ? String(Math.round(kb / 102.4) / 10).replace(".", ",") + " MB/s" : Math.round(kb) + " KB/s"; }
+
+  // ───────────── BenjaBot ─────────────
+  var chat = [], hablarEnVoz = leer("voz") !== "no";
+  var Reconocer = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var puedeOir = !!Reconocer && (window.isSecureContext !== false);
+
+  function vBot() {
+    var conectado = leer("os") === "si", h = "";
+    h += '<div class="tarjeta"><div class="cabezaBot"><div class="avatar">🤖</div><div><div style="font-weight:800;font-size:17px">BenjaBot</div>' +
+      '<div class="mini" style="margin:2px 0 0">Te respondo de tu Motor, tu PC y tus límites. Lo demás se lo paso al chat de OS Agéntico.</div></div></div>';
+    if (!conectado) h += '<button class="boton oro" data-os="1">👑 Inicia sesión en OS Agéntico</button><button class="boton sec" data-os-listo="1">Ya inicié sesión</button>';
+    else h += '<div class="mini">✅ OS Agéntico conectado en este celular. <a href="#" data-os-salir="1">cambiar</a></div>';
+    h += '<div class="chips">';
+    var sug = ["¿Cómo va mi Guardián?", "¿Qué me dejó el Sueño?", "¿Cuánto me queda de Claude?", "¿Cómo está mi PC?", "Mi racha", "Abre el Motor"];
+    for (var i = 0; i < sug.length; i++) h += '<span class="chip" data-p="' + esc(sug[i]) + '">' + esc(sug[i]) + "</span>";
+    h += '</div><div class="mini">' + (puedeOir ? "🎙 Toca el micrófono y habla." : "🎙 La voz funciona conectado por cable (o en https). Por Wi-Fi, escribe.") +
+      ' · <a href="#" data-voz="1">' + (hablarEnVoz ? "🔊 respuestas en voz alta" : "🔇 sin voz") + "</a></div></div>";
+    h += '<div class="chat conBot">';
+    if (!chat.length) chat.push({ bot: true, t: "¡Hola! Soy BenjaBot 👑. Pregúntame cómo va tu Motor, tus límites de IA o tu PC. También puedo abrirte cosas aquí o en tu computadora." });
+    for (var k = 0; k < chat.length; k++) {
+      var m = chat[k];
+      h += '<div class="msg ' + (m.bot ? "bot" : "yo") + '">' + esc(m.t).replace(/\n/g, "<br>");
+      if (m.acciones) {
+        h += '<div class="acciones">';
+        for (var a = 0; a < m.acciones.length; a++) h += '<button class="' + (m.acciones[a].pc ? "pc" : "") + '" data-acc="' + k + ":" + a + '">' + esc(m.acciones[a].t) + "</button>";
+        h += "</div>";
+      }
+      h += "</div>";
+    }
+    return h + "</div>";
+  }
+
+  function normal(s) {
+    return (s || "").toLowerCase().replace(/[áàä]/g, "a").replace(/[éèë]/g, "e").replace(/[íìï]/g, "i").replace(/[óòö]/g, "o").replace(/[úùü]/g, "u");
+  }
+  function tiene(s, palabras) { for (var i = 0; i < palabras.length; i++) if (s.indexOf(palabras[i]) >= 0) return true; return false; }
+  var VER_MOTOR = { t: "👁 Ver aquí", tab: "motor" }, ABRIR_MOTOR = { t: "🖥 Abrir en la computadora", pc: true, que: "motor" };
+
+  function responder(p) {
+    var s = normal(p), m = datos && datos.motor, pc = datos && datos.pc, ia = datos && datos.ia;
+    if (tiene(s, ["hola", "ayuda", "que puedes", "quien eres"]))
+      return { t: "Puedo decirte cómo va tu Guardián, qué te dejó el Sueño, tus días seguidos, cuánto valor sacaste esta semana, tus límites de Claude o Codex y cómo está tu PC. Para todo lo demás, te llevo al chat de OS Agéntico." };
+    if (tiene(s, ["abre el motor", "abrir el motor", "abre motor", "abrir motor"]))
+      return { t: "Te abro el Motor en la computadora.", acciones: [ABRIR_MOTOR], auto: ABRIR_MOTOR };
+    if (m && tiene(s, ["guardian", "seguridad", "segur"])) {
+      var g = m.guardian, lista = "";
+      for (var i = 0; i < g.revisar.length; i++) lista += "\n• " + g.revisar[i].titulo + (g.revisar[i].n ? " (" + g.revisar[i].n + ")" : "");
+      return { t: "Tu Guardián está en " + g.puntaje + " de 100. " + (g.revisar.length ? "Para revisar:" + lista : "Todo en orden."), acciones: [VER_MOTOR, ABRIR_MOTOR] };
+    }
+    if (m && tiene(s, ["sueno", "mejora", "recomend", "consejo"])) {
+      var mj = m.sueno.mejoras;
+      return { t: mj.length ? "El Sueño " + (m.sueno.hoy ? "de hoy" : "más reciente") + " te dejó " + mj.length + " mejora" + (mj.length === 1 ? "" : "s") + ". La primera: " + mj[0].titulo + "." :
+        "El Sueño no tiene mejoras nuevas.", acciones: [VER_MOTOR, ABRIR_MOTOR] };
+    }
+    if (m && tiene(s, ["racha", "seguidos", "dias"]))
+      return { t: "Llevas " + m.racha.dias + " días seguidos trabajando con IA. " + (m.racha.hoyCuenta ? "Hoy ya cuenta 🔥" : "Hoy todavía no: ¡no la cortes!"), acciones: [VER_MOTOR] };
+    if (m && tiene(s, ["valor", "gaste", "gasto", "costo", "cuesta", "ahorr", "plata", "dinero"]))
+      return { t: "Esta semana sacaste " + dinero(m.valor.v7) + " en valor (lo que costaría si pagaras por uso)" +
+        (m.valor.veces ? ", unas " + String(Math.round(m.valor.veces * 10) / 10).replace(".", ",") + " veces lo que pagas por tu plan al mes." : "."), acciones: [VER_MOTOR, ABRIR_MOTOR] };
+    if (ia && tiene(s, ["limite", "cuota", "queda", "claude", "codex", "grok", "chatgpt"])) {
+      var cs = cuotasPhoneBox(ia.phonebox); if (!cs.length) cs = ia.cuentas; var t = "";
+      for (var c = 0; c < cs.length; c++) {
+        t += (t ? "\n" : "") + cs[c].nombre + ": ";
+        var vs = cs[c].ventanas, partes = [];
+        for (var w = 0; w < vs.length; w++) partes.push(vs[w].etiqueta + ": " + (vs[w].pct != null ? Math.round(vs[w].pct) + "%" : vs[w].usado != null ? miles(vs[w].usado) + " " + (vs[w].unidad || "") : "sin dato"));
+        t += partes.length ? partes.join(" · ") : "sin lectura";
+      }
+      return { t: t || "No veo cuentas de IA todavía.", acciones: [{ t: "👁 Ver aquí", tab: "ia" }] };
+    }
+    if (pc && tiene(s, ["pc", "computador", "cpu", "ram", "disco", "red", "internet", "equipo", "procesador"]))
+      return { t: pc.nombre + ": CPU al " + pc.cpu.pct + "%, RAM al " + pc.ram.pct + "% (" + String(pc.ram.usadoGB).replace(".", ",") + " de " + pc.ram.totalGB + " GB)" +
+        (pc.disco ? ", disco al " + pc.disco.pct + "%" : "") + ". Bajando " + velocidad(pc.red.bajadaKBs) + ".", acciones: [{ t: "👁 Ver aquí", tab: "pc" }] };
+    if (m && tiene(s, ["memoria", "notas"]))
+      return { t: "Tienes " + m.memoria.porRevisar + " notas de memoria por revisar, de " + m.memoria.archivos + ".", acciones: [VER_MOTOR, ABRIR_MOTOR] };
+    if (m && tiene(s, ["proyecto", "actividad", "sesion", "trabaj"])) {
+      var pr = m.actividad.proyectos[0];
+      return { t: "Esta semana: " + m.actividad.sesiones7d + " sesiones y " + m.actividad.turnos7d + " turnos tuyos." + (pr ? " Lo último que tocaste: " + pr.nombre + ", " + hace(pr.haceMs) + "." : ""), acciones: [VER_MOTOR] };
+    }
+    var chatUrl = (datos && datos.benjabot && datos.benjabot.chat) || "https://os.imperioagentico.com/chat";
+    return { t: "Eso se lo pregunto a BenjaBot en OS Agéntico 👑. Te dejo la pregunta lista: ábrelo aquí o en tu computadora (allá te la dejo copiada para pegar).",
+      acciones: [{ t: "👁 Ver aquí", url: chatUrl, texto: p }, { t: "🖥 Abrir en la computadora", pc: true, que: "benjabot", texto: p }] };
+  }
+
+  function preguntar(p) {
+    p = (p || "").replace(/^\s+|\s+$/g, ""); if (!p) return;
+    chat.push({ t: p });
+    var r = responder(p); r.bot = true; chat.push(r);
+    if (chat.length > 30) chat.splice(1, chat.length - 30);
+    $("pregunta").value = "";
+    if (r.auto) accion(r.auto);
+    decir(r.t);
+    pintar(); window.scrollTo(0, document.body.scrollHeight);
+  }
+  function decir(t) {
+    if (!hablarEnVoz || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/[•\n]/g, " ").replace(/[\uD800-\uDFFF]/g, "")); u.lang = "es-ES"; speechSynthesis.speak(u); } catch (e) {}
+  }
+  var oyendo = null;
+  function oir() {
+    if (!puedeOir) { toast("La voz funciona por cable (http://localhost). Escribe tu pregunta."); return; }
+    if (oyendo) { oyendo.stop(); return; }
+    var r = new Reconocer(); r.lang = "es-ES"; r.interimResults = false; r.maxAlternatives = 1;
+    r.onresult = function (e) { preguntar(e.results[0][0].transcript); };
+    r.onerror = function () { toast("No te escuché bien. Prueba otra vez."); };
+    r.onend = function () { oyendo = null; $("mic").className = "mic"; };
+    oyendo = r; $("mic").className = "mic oye"; r.start();
+  }
+  function accion(a) {
+    if (a.tab) { irA(a.tab); return; }
+    if (a.url) {
+      if (a.texto) copiarAqui(a.texto);
+      window.open(a.url, "_blank"); return;
+    }
+    if (a.pc) abrirEnPC(a.que, a.texto);
+  }
+  function copiarAqui(t) {
+    try { var i = document.createElement("textarea"); i.value = t; document.body.appendChild(i); i.select(); document.execCommand("copy"); document.body.removeChild(i); } catch (e) {}
+  }
+  function abrirEnPC(que, texto) {
+    if (modoDemo) { toast("Demo: en tu PC se abriría " + (que === "motor" ? "el Motor" : "OS Agéntico") + "."); return; }
+    pedir("POST", "/api/abrir", { que: que, texto: texto || "" }, function (j) {
+      toast(j && j.ok ? "Listo: abierto en tu computadora" + (texto ? " (pregunta copiada: pega con Ctrl+V)" : "") + "." : "No pude abrirlo en el PC.");
+    }, function () { toast("No pude hablar con tu PC."); });
+  }
+
+  // ───────────── navegación y eventos ─────────────
+  function irA(t) { tab = t; guardar("tab", t); pintar(); window.scrollTo(0, 0); }
+  function pintar(soloDatos) {
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) tabs[i].className = "tab" + (tabs[i].getAttribute("data-t") === tab ? " on" : "");
+    $("escribir").className = "escribir" + (tab === "bot" ? "" : " oculto");
+    $("mic").style.display = Reconocer ? "" : "none";
+    if (!datos) { $("vista").innerHTML = '<div class="tarjeta"><div class="sub">Conectando con tu PC…</div></div>'; return; }
+    if (soloDatos && tab === "bot") return; // no borro lo que estás escribiendo
+    $("vista").innerHTML = tab === "ia" ? vIA() : tab === "pc" ? vPC() : tab === "bot" ? vBot() : vMotor();
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== document && !el.getAttribute("data-t") && !el.getAttribute("data-abrir") && !el.getAttribute("data-p") &&
+      !el.getAttribute("data-acc") && !el.getAttribute("data-os") && !el.getAttribute("data-os-listo") && !el.getAttribute("data-os-salir") && !el.getAttribute("data-voz")) el = el.parentNode;
+    if (!el || el === document) return;
+    if (el.getAttribute("data-t")) irA(el.getAttribute("data-t"));
+    else if (el.getAttribute("data-abrir")) abrirEnPC(el.getAttribute("data-abrir"));
+    else if (el.getAttribute("data-p")) preguntar(el.getAttribute("data-p"));
+    else if (el.getAttribute("data-acc")) { var x = el.getAttribute("data-acc").split(":"); accion(chat[+x[0]].acciones[+x[1]]); }
+    else if (el.getAttribute("data-os")) window.open((datos && datos.benjabot && datos.benjabot.os) || "https://os.imperioagentico.com/", "_blank");
+    else if (el.getAttribute("data-os-listo")) { guardar("os", "si"); pintar(); toast("¡Listo! BenjaBot ya puede llevarte al chat de OS."); }
+    else if (el.getAttribute("data-os-salir")) { e.preventDefault(); guardar("os", "no"); pintar(); }
+    else if (el.getAttribute("data-voz")) { e.preventDefault(); hablarEnVoz = !hablarEnVoz; guardar("voz", hablarEnVoz ? "si" : "no"); pintar(); }
+  });
+  $("enviar").onclick = function () { preguntar($("pregunta").value); };
+  $("mic").onclick = oir;
+  $("pregunta").onkeydown = function (e) { if ((e.keyCode || e.which) === 13) preguntar($("pregunta").value); };
+
+  pintar(); cargar();
+  setInterval(function () { if (!modoDemo) cargar(); }, 20000);
+  setInterval(function () { if (!modoDemo && tab === "pc") cargar(); }, 5000);
+  if (/[?&]preguntar=/.test(parametros)) setTimeout(function () { preguntar(decodeURIComponent((parametros.match(/[?&]preguntar=([^&]+)/) || [])[1] || "").replace(/\+/g, " ")); }, 300);
+})();
+</script>
+</body>
+</html>
