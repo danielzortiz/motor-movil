@@ -14,9 +14,14 @@
   .pie { margin: 26px 0 30px; font-size: 16px; color: #7f9a8a; }
   body.solo h1, body.solo p.lema, body.solo .pie { display: none; } body.solo { background: #07130d; padding: 20px 0; }
   body.solo .cel span { display: none; }
+  body.h .fila { flex-wrap: wrap; gap: 26px 30px; max-width: 1760px; margin: 0 auto; }
+  body.h .cel, body.h .marco, body.h .marco iframe { width: 844px; } body.h .marco, body.h .marco iframe { height: 390px; }
+  body.h .cel span { margin-top: 10px; }
+  .por { font-size: 15px; color: #f2c14e; margin-top: 2px; }
 </style></head>
 <body>
 <h1>👑 Motor <b>Móvil</b></h1>
+<div class="por">by Daniel Ortiz</div>
 <p class="lema">Tu Motor Agéntico en tu Android viejo · por cable o por Wi-Fi · con BenjaBot</p>
 <div class="fila" id="fila"></div>
 <div class="pie">Hecho en México para la comunidad Imperio Agéntico · datos de ejemplo</div>
@@ -24,7 +29,8 @@
   var vistas = [["motor", "Tu Motor de un vistazo"], ["ia", "Límites de Claude, Codex y Grok"], ["pc", "Tu computadora"],
     ["bot", "BenjaBot: le hablas y te muestra"]];
   var solo = (location.search.match(/solo=(\w+)/) || [])[1];
-  if (solo) document.body.className = "solo";
+  var horiz = /[?&]h\b/.test(location.search);
+  document.body.className = (solo ? "solo " : "") + (horiz ? "h" : "");
   var h = "";
   for (var i = 0; i < vistas.length; i++) {
     if (solo && vistas[i][0] !== solo) continue;

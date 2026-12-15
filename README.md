@@ -1,22 +1,27 @@
 # 👑 Motor Móvil
 
+**by Daniel Ortiz** · desarrollador IA · México
+
 **Tu Motor Agéntico en tu Android viejo.** Conecta el celular por cable o por Wi-Fi y ve en tu bolsillo tu Guardián, tu Sueño, tu racha, el valor de tu semana, los límites de Claude, Codex y Grok, cómo va tu computadora… y pregúntale todo a **BenjaBot** con la voz.
 
-![Motor Móvil en cuatro pantallas](capturas/portada.png)
+![Motor Móvil en horizontal](capturas/portada.png)
 
 **[▶ Pruébalo ahora en tu celular (demo con datos de ejemplo)](https://danielzortiz.github.io/motor-movil/panel/?demo)**
 
-> Complemento de la comunidad para el **Motor Agéntico v3** de [Imperio Agéntico](https://www.skool.com/imperio). No es un producto oficial. Hecho en México por [Daniel Zárate Ortiz](https://github.com/danielzortiz).
+> Complemento de la comunidad para el **Motor Agéntico v3** de [Imperio Agéntico](https://www.skool.com/imperio). No es un producto oficial. Hecho en México por [Daniel Ortiz](https://github.com/danielzortiz).
 
 ---
 
 ## Qué ves en el celular
+
+En vertical:
 
 | 👑 Motor | ⚡ Límites IA | 🖥 Mi PC | 🤖 BenjaBot |
 |---|---|---|---|
 | ![](capturas/motor.png) | ![](capturas/ia.png) | ![](capturas/pc.png) | ![](capturas/bot.png) |
 | Guardián Imperial, días seguidos con IA, valor de 7 días, las mejoras del Sueño, tu actividad y tus proyectos. | Cuánto llevas de tus ventanas de Claude, Codex/ChatGPT y Grok, y cuándo se reinician. | CPU, RAM, disco y red de tu computadora, en vivo. | Le hablas o escribes. Te responde con tus datos y te da dos botones: **Ver aquí** (en el celular) o **Abrir en la computadora**. Lo que no sabe, te lo lleva al chat de OS Agéntico. |
 
+- **Pensado para horizontal:** gira el celular y las tarjetas se acomodan en 2 o 3 columnas, con el menú a la izquierda. Ideal para dejarlo parado junto al monitor. En vertical también funciona.
 - **Funciona en celulares viejos:** Android 5 en adelante, con el navegador que traiga (mejor Chrome).
 - **Por cable o por Wi-Fi.** Por cable no necesitas internet ni clave.
 - **Se instala como app:** en Chrome, menú ⋮ → *Agregar a la pantalla principal*.
@@ -144,7 +149,7 @@ Opciones: `--wifi`, `--puerto 8187`, `--motor "<carpeta>"`, `--sin-phonebox`, `-
 
 ## Créditos
 
-- **[Daniel Zárate Ortiz](https://github.com/danielzortiz)**, desarrollador IA y miembro de [Imperio Agéntico](https://www.skool.com/imperio), desde México.
+- **[Daniel Ortiz](https://github.com/danielzortiz)** (Daniel Zárate Ortiz), desarrollador IA y miembro de [Imperio Agéntico](https://www.skool.com/imperio), desde México.
 - El **Motor Agéntico** es de Imperio Agéntico (Benjamin Cordero y equipo). Motor Móvil no incluye ni redistribuye su código: solo lee los datos que tu Motor ya genera en tu computadora.
 - **[PhoneBox](https://github.com/ersinkoc/phonebox)** es de Ersin Koç (MIT).
 - BenjaBot y OS Agéntico pertenecen a Imperio Agéntico; aquí solo se enlazan.

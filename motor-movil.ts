@@ -21,7 +21,7 @@
  * Opciones: --motor "<carpeta>"  --puerto 8187  --phonebox-puerto 8765
  *           --sin-phonebox  --leer-cada 10 (minutos; 0 = nunca)
  *
- * Licencia MIT. Hecho por Daniel Zárate Ortiz para la comunidad Imperio Agéntico.
+ * Licencia MIT. Hecho por Daniel Ortiz (Daniel Zárate Ortiz) para la comunidad Imperio Agéntico.
  */
 import { existsSync, readFileSync, writeFileSync, unlinkSync, mkdirSync, statfsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -532,7 +532,7 @@ function iniciarServidor() {
           short_name: "Motor",
           start_url: "/",
           display: "standalone",
-          orientation: "portrait",
+          orientation: "any",
           background_color: "#07130d",
           theme_color: "#07130d",
           icons: [{ src: "/icono.svg", sizes: "any", type: "image/svg+xml" }],

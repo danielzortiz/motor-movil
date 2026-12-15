@@ -107,11 +107,30 @@
   .toast { position: fixed; left: 16px; right: 16px; bottom: 140px; background: #f2c14e; color: #1b1405; padding: 12px 14px;
     border-radius: 14px; font-weight: 700; font-size: 14px; z-index: 9; display: none; text-align: center; }
   .oculto { display: none !important; }
+  .firma { font-size: 11px; color: #7f9a8a; font-weight: 600; margin-left: 8px; letter-spacing: .2px; }
+  .firma b { color: #f2c14e; }
+  /* Horizontal: barra a la izquierda y tarjetas en columnas, para aprovechar la pantalla */
+  @media (orientation: landscape) and (min-width: 560px) {
+    body { padding: 60px 0 12px 86px; }
+    .abajo { top: 56px; bottom: 0; right: auto; width: 86px; height: auto; border-top: 0; border-right: 1px solid #14301f;
+      -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: space-around; justify-content: space-around; }
+    .tab { -webkit-flex: none; flex: none; padding: 10px 0; }
+    .aviso { margin-left: 12px; }
+    .vista { -webkit-column-count: 2; -moz-column-count: 2; column-count: 2; -webkit-column-gap: 12px; column-gap: 12px; }
+    .vista .tarjeta, .vista > .fila, .vista > .boton, .vista > .mini { -webkit-column-break-inside: avoid; page-break-inside: avoid; break-inside: avoid; display: block; }
+    .vista > .fila { display: -webkit-box; display: -webkit-flex; display: flex; }
+    .vista.sola { -webkit-column-count: 1; column-count: 1; }
+    .escribir { left: 86px; bottom: 0; }
+    .conBot { padding-bottom: 60px; }
+    .toast { bottom: 80px; left: 110px; }
+    .chat { max-width: 760px; }
+  }
+  @media (orientation: landscape) and (min-width: 1000px) { .vista { -webkit-column-count: 3; column-count: 3; } }
 </style>
 </head>
 <body>
 <div class="arriba">
-  <div class="marca">👑 Motor <b>Móvil</b></div>
+  <div class="marca">👑 Motor <b>Móvil</b><span class="firma">by <b>Daniel Ortiz</b></span></div>
   <div class="estado"><span id="punto" class="punto off"></span><span id="estado">conectando…</span></div>
 </div>
 <div id="demo" class="aviso oculto">Modo demo · datos de ejemplo. Instálalo para ver los tuyos.</div>
@@ -480,6 +499,7 @@
     $("mic").style.display = Reconocer ? "" : "none";
     if (!datos) { $("vista").innerHTML = '<div class="tarjeta"><div class="sub">Conectando con tu PC…</div></div>'; return; }
     if (soloDatos && tab === "bot") return; // no borro lo que estás escribiendo
+    $("vista").className = "vista" + (tab === "bot" ? " sola" : "");
     $("vista").innerHTML = tab === "ia" ? vIA() : tab === "pc" ? vPC() : tab === "bot" ? vBot() : vMotor();
   }
 
